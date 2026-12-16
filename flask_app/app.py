@@ -1,0 +1,74 @@
+"""
+MODEL EKSTRA — Web Flask untuk menebak angka tulisan tangan (CNN MNIST)
+Jalankan dari folder proyek:   pdm run flask     (atau: python flask_app/app.py)
+Lalu buka http://localhost:5000
+
+Route:
+  GET  /             -> halaman web (kanvas untuk menggambar angka)
+  POST /api/predict  -> REST API: terima gambar, balas JSON berisi tebakan
+  GET  /api/info     -> info model (akurasi, dataset)
+"""
+import base64
+import io
+import sys
+from pathlib import Path
+
+from flask import Flask, jsonify, render_template, request
+from PIL import Image
+
+# pakai backend yang sama dengan dashboard Streamlit (src/predictors.py)
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
+import predictors as P  # noqa: E402
+
+app = Flask(__name__)
+_model = None
+
+
+def get_model():
+    """Load model sekali saja (saat request pertama), lalu dipakai ulang."""
+    global _model
+    if _model is None:
+        _model = P.load_digit_model()
+    return _model
+
+
+@app.route("/")
+def index():
+    info = P.load_info("digit")
+    return render_template("index.html", ready=P.model_ready("digit"),
+                           acc=info.get("test_accuracy"), model_name=info.get("model", "CNN"))
+
+
+@app.route("/api/info")
+def api_info():
+    info = P.load_info("digit")
+    return jsonify({k: info.get(k) for k in ["model", "dataset", "test_accuracy", "class_names"]})
+
+
+@app.route("/api/predict", methods=["POST"])
+def api_predict():
+    if not P.model_ready("digit"):
+        return jsonify(error="File models/digit/model_digit.keras belum ada."), 503
+    try:
+        if "file" in request.files:                       # upload file (form-data)
+            img = Image.open(request.files["file"].stream)
+        else:                                             # gambar dari kanvas (base64 data URL)
+            data_url = (request.get_json(silent=True) or {}).get("image", "")
+            img = Image.open(io.BytesIO(base64.b64decode(data_url.split(",")[-1])))
+    except Exception:
+        return jsonify(error="Gambar tidak valid."), 400
+
+    prob, arr = P.predict_digit(get_model(), img)
+    if prob is None:
+        return jsonify(error="Kanvas masih kosong — gambar sebuah angka dulu."), 400
+    top = int(prob.argmax())
+    return jsonify(
+        digit=top,
+        confidence=round(float(prob[top]), 4),
+        probabilities=[round(float(p), 4) for p in prob],
+        preview=(arr * 255).astype(int).tolist(),        # 28x28: gambar yang "dilihat" model
+    )
+
+
+if __name__ == "__main__":
+    app.run(host="127.0.0.1", port=5000, debug=False)

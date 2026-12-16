@@ -1,0 +1,18 @@
+# Virtual environment & Python cache
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pdm-python
+.pdm-build/
+
+# Local backup files
+*_backup_*
+
+# Model BERT > 100 MB (melebihi batas normal GitHub; letakkan tf_model.h5 hasil export Colab di models/teks/)
+models/teks/tf_model.h5
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
