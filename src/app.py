@@ -3108,7 +3108,54 @@ def get_image_model():
     return _load_cached_model("citra", P.load_image_model)
 
 
+DEFAULT_BERT_MODEL_URL = "https://github.com/paulusleo/DEMO_MODUL-6/releases/download/v1.0/tf_model.h5"
+
+
+def _get_bert_download_url() -> str:
+    try:
+        sec_url = st.secrets.get("BERT_MODEL_URL", "")
+        if sec_url:
+            return str(sec_url).strip()
+    except Exception:
+        pass
+    return os.environ.get("BERT_MODEL_URL", DEFAULT_BERT_MODEL_URL).strip()
+
+
+def ensure_bert_model_downloaded() -> tuple[bool, str]:
+    """Unduh models/teks/tf_model.h5 secara streaming (hemat RAM) saat berjalan di cloud jika belum tersedia lokal."""
+    target = P.MODEL_FILES["teks"]
+    if target.exists() and target.stat().st_size > 10_000_000:
+        return True, ""
+    url = _get_bert_download_url()
+    if not url:
+        return False, "URL unduhan model BERT belum diatur."
+    import urllib.request
+    target.parent.mkdir(parents=True, exist_ok=True)
+    tmp_path = target.with_suffix(".h5.part")
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=180) as resp, open(tmp_path, "wb") as out_f:
+            while True:
+                chunk = resp.read(1024 * 1024)
+                if not chunk:
+                    break
+                out_f.write(chunk)
+        if tmp_path.stat().st_size < 10_000_000:
+            tmp_path.unlink(missing_ok=True)
+            return False, "File yang diunduh terlalu kecil (pastikan Release v1.0 sudah berisi tf_model.h5)."
+        tmp_path.replace(target)
+        get_ready_map.clear()
+        return True, ""
+    except Exception as err:
+        tmp_path.unlink(missing_ok=True)
+        return False, str(err)
+
+
 def get_text_model():
+    if not P.model_ready("teks"):
+        ok, err_msg = ensure_bert_model_downloaded()
+        if not ok:
+            raise FileNotFoundError(err_msg)
     return _load_cached_model("teks", P.load_text_model)
 
 
@@ -3151,12 +3198,15 @@ def get_sample_citra_names() -> list[str]:
 
 @st.cache_data(show_spinner=False)
 def make_sample_digit_image(digit: int) -> Image.Image:
-    """Buat contoh citra angka tulisan tangan (tinta gelap di atas kertas putih) untuk uji model CNN."""
+    """Buat contoh citra angka tulisan tangan (tinta gelap di atas kertas putih) untuk uji model CNN (Windows & Linux)."""
     font = None
     for font_path in (
         "C:/Windows/Fonts/segoesc.ttf",
         "C:/Windows/Fonts/segoepr.ttf",
         "C:/Windows/Fonts/arialbd.ttf",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+        "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+        "/usr/share/fonts/truetype/freefont/FreeSansBold.ttf",
     ):
         if Path(font_path).exists():
             try:
@@ -3165,7 +3215,10 @@ def make_sample_digit_image(digit: int) -> Image.Image:
             except Exception:
                 pass
     if font is None:
-        font = ImageFont.load_default()
+        try:
+            font = ImageFont.load_default(size=170)
+        except TypeError:
+            font = ImageFont.load_default()
     img = Image.new("RGB", (256, 256), "white")
     draw = ImageDraw.Draw(img)
     txt = str(int(digit))
@@ -4522,7 +4575,19 @@ elif page == PAGES[2]:
 
     if active_tab == "Prediksi":
         if not READY_MAP.get("teks", False):
-            model_missing("teks")
+            st.warning(
+                "**Model BERT (`models/teks/tf_model.h5`, ~418 MB) belum ada di server.** "
+                "Upload `tf_model.h5` ke GitHub Release `v1.0` pada repositori `paulusleo/DEMO_MODUL-6`, "
+                "lalu klik tombol di bawah untuk mengunduhnya otomatis."
+            )
+            if st.button("Unduh model BERT dari GitHub Release", type="primary", key="btn_dl_bert_cloud"):
+                with st.spinner("Mengunduh tf_model.h5 (~418 MB) dari GitHub Release..."):
+                    ok_dl, err_dl = ensure_bert_model_downloaded()
+                if ok_dl:
+                    st.success("Model BERT berhasil diunduh dan siap digunakan.")
+                    st.rerun()
+                else:
+                    st.error(f"Gagal mengunduh model BERT: {err_dl}")
         else:
             @st.fragment
             def _teks_pred_fragment():

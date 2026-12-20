@@ -1,0 +1,13 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
+streamlit>=1.50
+plotly>=5.20
+tensorflow-cpu>=2.20
+tf-keras>=2.20
+transformers==4.54.1
+torch>=2.2
+pytorch-tabnet==4.1.0
+scikit-learn
+joblib
+pandas
+numpy
+pillow
