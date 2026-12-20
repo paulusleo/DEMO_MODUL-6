@@ -2,6 +2,7 @@
 DASHBOARD MODUL 6 — Deployment 3 model Modul 5 (+ 1 model ekstra) dengan Streamlit
 Jalankan dari folder proyek:   python -m pdm run dashboard     (atau: streamlit run src/app.py)
 """
+import base64
 import gc
 import html
 import math
@@ -60,7 +61,11 @@ _patch_streamlit_keras_cleanup()
 # KONSTANTA IDENTITAS, LABEL & PALET WARNA
 # ============================================================
 STUDENT_NAME = "Paulus Leo Martin"
-STUDENT_NIM = "NIM 2022xxxxxxx"
+STUDENT_NIM = "NIM 202310370311189"
+STUDENT_INSTITUTION = "Universitas Muhammadiyah Malang"
+STUDENT_PROGRAM = "Semester 7 · Praktikum Modul 6 (Deployment ML)"
+STUDENT_EMAIL = "paulusleomartin@gmail.com"
+STUDENT_GITHUB = "https://github.com/paulusleo/DEMO_MODUL-6"
 
 COLORS = {
     "paper": "#3b82f6",
@@ -203,62 +208,64 @@ T = get_theme_tokens(IS_DARK)
 
 
 def _build_page_assembly_css(page_idx: int) -> str:
-    """Animasi masuk halaman & pindah tab sesuai video referensi: singkat, halus, berurutan (400ms, jeda 80ms), tanpa memantul/berputar."""
+    """Animasi masuk halaman & pindah tab super responsif dan instan tanpa delay panjang."""
     return """
 @keyframes vidEnter {
-    from { opacity: 0; transform: translate3d(0, 14px, 0); }
+    from { opacity: 0; transform: translate3d(0, 8px, 0); }
     to   { opacity: 1; transform: none; }
 }
 @keyframes vidChartDraw {
-    from { clip-path: inset(0 100% 0 0); opacity: 0.25; }
+    from { clip-path: inset(0 100% 0 0); opacity: 0.45; }
     to   { clip-path: inset(0 0 0 0); opacity: 1; }
 }
-.pg-head-wrap { animation: vidEnter 360ms cubic-bezier(0.22, 1, 0.36, 1) 0ms both !important; }
-.b-kpi-card.d1, .perf-kpi.d1 { animation: vidEnter 400ms cubic-bezier(0.22, 1, 0.36, 1) 0ms both !important; }
-.b-kpi-card.d2, .perf-kpi.d2 { animation: vidEnter 400ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both !important; }
-.b-kpi-card.d3, .perf-kpi.d3 { animation: vidEnter 400ms cubic-bezier(0.22, 1, 0.36, 1) 160ms both !important; }
-.b-kpi-card.d4, .perf-kpi.d4 { animation: vidEnter 400ms cubic-bezier(0.22, 1, 0.36, 1) 240ms both !important; }
+.pg-head-wrap { animation: vidEnter 140ms cubic-bezier(0.22, 1, 0.36, 1) 0ms both !important; }
+.b-kpi-card.d1, .perf-kpi.d1 { animation: vidEnter 150ms cubic-bezier(0.22, 1, 0.36, 1) 0ms both !important; }
+.b-kpi-card.d2, .perf-kpi.d2 { animation: vidEnter 150ms cubic-bezier(0.22, 1, 0.36, 1) 18ms both !important; }
+.b-kpi-card.d3, .perf-kpi.d3 { animation: vidEnter 150ms cubic-bezier(0.22, 1, 0.36, 1) 36ms both !important; }
+.b-kpi-card.d4, .perf-kpi.d4 { animation: vidEnter 150ms cubic-bezier(0.22, 1, 0.36, 1) 54ms both !important; }
 .st-key-card_beranda_epoch, .st-key-card_citra_input, .st-key-card_teks_input, .st-key-card_tab_diri, .st-key-card_digit_up {
-    animation: vidEnter 400ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both !important;
+    animation: vidEnter 160ms cubic-bezier(0.22, 1, 0.36, 1) 0ms both !important;
 }
 .st-key-card_beranda_flow, .st-key-card_citra_empty, .st-key-card_teks_empty, .st-key-card_tab_kerja, .st-key-card_digit_orig, .st-key-card_digit_orig_empty {
-    animation: vidEnter 400ms cubic-bezier(0.22, 1, 0.36, 1) 200ms both !important;
+    animation: vidEnter 160ms cubic-bezier(0.22, 1, 0.36, 1) 20ms both !important;
 }
 .st-key-card_teks_quick_csv, .st-key-card_tab_uang, .st-key-card_digit_28, .st-key-card_digit_28_empty {
-    animation: vidEnter 400ms cubic-bezier(0.22, 1, 0.36, 1) 280ms both !important;
+    animation: vidEnter 160ms cubic-bezier(0.22, 1, 0.36, 1) 35ms both !important;
 }
 .st-key-card_digit_res_empty, .ed-card.d3 {
-    animation: vidEnter 400ms cubic-bezier(0.22, 1, 0.36, 1) 340ms both !important;
+    animation: vidEnter 160ms cubic-bezier(0.22, 1, 0.36, 1) 45ms both !important;
 }
 [data-testid="stPlotlyChart"] {
-    animation: vidChartDraw 1050ms cubic-bezier(0.22, 1, 0.36, 1) 140ms both !important;
+    animation: vidChartDraw 340ms cubic-bezier(0.22, 1, 0.36, 1) 0ms both !important;
 }
 """
 
 
-def inject_css(t: dict, is_dark: bool, is_beranda: bool = False, page_idx: int = 0):
+@st.cache_data(show_spinner=False)
+def _build_cached_full_css(is_dark: bool) -> str:
+    t = get_theme_tokens(is_dark)
     brand_bg = t["brand_bg"]
     page_bg = t["bg"]
     sidebar_bg = t["sidebar_bg"]
-    page_assembly_css = _build_page_assembly_css(page_idx)
+    page_assembly_css = _build_page_assembly_css(0)
 
-    # Latar hitam berefek obsidian dengan animasi bergerak (aurora, grid mengalir, orb 3D, cincin perspektif & partikel cahaya)
+    # Latar hitam berefek obsidian FULL 100% LAYAR dengan animasi bergerak halus (edge-to-edge)
     if is_dark:
         ambient_css = """
 .stApp {
     background-color: #080a0f !important;
 }
 @keyframes obsidianAuroraA {
-    0%   { transform: translate3d(-6%, -4%, 0) scale(1.0) rotate(0deg); opacity: 0.85; }
-    33%  { transform: translate3d(7%, 4%, 0) scale(1.12) rotate(6deg); opacity: 1; }
-    66%  { transform: translate3d(2%, 8%, 0) scale(1.05) rotate(-4deg); opacity: 0.92; }
-    100% { transform: translate3d(-6%, -4%, 0) scale(1.0) rotate(0deg); opacity: 0.85; }
+    0%   { transform: translate3d(-5%, -4%, 0) scale(1.02) rotate(0deg); opacity: 0.9; }
+    35%  { transform: translate3d(6%, 5%, 0) scale(1.12) rotate(5deg); opacity: 1; }
+    70%  { transform: translate3d(-2%, 7%, 0) scale(1.06) rotate(-4deg); opacity: 0.94; }
+    100% { transform: translate3d(-5%, -4%, 0) scale(1.02) rotate(0deg); opacity: 0.9; }
 }
 @keyframes obsidianAuroraB {
-    0%   { transform: translate3d(6%, 5%, 0) scale(1.02) rotate(0deg); opacity: 0.80; }
-    40%  { transform: translate3d(-8%, -4%, 0) scale(1.14) rotate(-7deg); opacity: 0.98; }
-    75%  { transform: translate3d(-2%, 6%, 0) scale(1.06) rotate(4deg); opacity: 0.88; }
-    100% { transform: translate3d(6%, 5%, 0) scale(1.02) rotate(0deg); opacity: 0.80; }
+    0%   { transform: translate3d(5%, 4%, 0) scale(1.03) rotate(0deg); opacity: 0.86; }
+    40%  { transform: translate3d(-7%, -5%, 0) scale(1.14) rotate(-6deg); opacity: 1; }
+    75%  { transform: translate3d(3%, -3%, 0) scale(1.08) rotate(3deg); opacity: 0.92; }
+    100% { transform: translate3d(5%, 4%, 0) scale(1.03) rotate(0deg); opacity: 0.86; }
 }
 @keyframes bgGridDrift {
     0%   { transform: translate3d(0, 0, 0); }
@@ -266,69 +273,91 @@ def inject_css(t: dict, is_dark: bool, is_beranda: bool = False, page_idx: int =
 }
 @keyframes bgOrbFloat1 {
     0%   { transform: translate3d(0, 0, 0) scale(1); }
-    33%  { transform: translate3d(11vw, 7vh, 0) scale(1.14); }
-    66%  { transform: translate3d(-5vw, 14vh, 0) scale(0.94); }
+    33%  { transform: translate3d(18vw, 10vh, 0) scale(1.14); }
+    66%  { transform: translate3d(6vw, 22vh, 0) scale(0.95); }
     100% { transform: translate3d(0, 0, 0) scale(1); }
 }
 @keyframes bgOrbFloat2 {
     0%   { transform: translate3d(0, 0, 0) scale(1); }
-    35%  { transform: translate3d(-12vw, -8vh, 0) scale(1.16); }
-    70%  { transform: translate3d(6vw, -12vh, 0) scale(0.92); }
+    35%  { transform: translate3d(-18vw, -12vh, 0) scale(1.16); }
+    70%  { transform: translate3d(-6vw, -22vh, 0) scale(0.94); }
     100% { transform: translate3d(0, 0, 0) scale(1); }
 }
 @keyframes bgOrbFloat3 {
     0%   { transform: translate3d(0, 0, 0) scale(1); }
-    50%  { transform: translate3d(-9vw, 9vh, 0) scale(1.12); }
+    50%  { transform: translate3d(-16vw, 14vh, 0) scale(1.14); }
+    100% { transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes bgOrbFloat4 {
+    0%   { transform: translate3d(0, 0, 0) scale(1); }
+    50%  { transform: translate3d(16vw, -14vh, 0) scale(1.12); }
     100% { transform: translate3d(0, 0, 0) scale(1); }
 }
 @keyframes bgRingSpinA {
-    0%   { transform: perspective(900px) rotateX(68deg) rotateY(-14deg) rotateZ(0deg); }
-    100% { transform: perspective(900px) rotateX(68deg) rotateY(-14deg) rotateZ(360deg); }
+    0%   { transform: perspective(900px) rotateX(66deg) rotateY(-14deg) rotateZ(0deg); }
+    100% { transform: perspective(900px) rotateX(66deg) rotateY(-14deg) rotateZ(360deg); }
 }
 @keyframes bgRingSpinB {
-    0%   { transform: perspective(900px) rotateX(72deg) rotateY(16deg) rotateZ(360deg); }
-    100% { transform: perspective(900px) rotateX(72deg) rotateY(16deg) rotateZ(0deg); }
+    0%   { transform: perspective(900px) rotateX(70deg) rotateY(16deg) rotateZ(360deg); }
+    100% { transform: perspective(900px) rotateX(70deg) rotateY(16deg) rotateZ(0deg); }
 }
 @keyframes bgBeamSweep {
-    0%   { transform: translate3d(-45%, -10%, 0) rotate(-18deg); opacity: 0; }
-    20%  { opacity: 0.55; }
-    50%  { opacity: 0.35; }
-    80%  { opacity: 0.55; }
-    100% { transform: translate3d(135%, 12%, 0) rotate(-18deg); opacity: 0; }
+    0%   { transform: translate3d(-35vw, -8vh, 0) rotate(-18deg); opacity: 0; }
+    18%  { opacity: 0.65; }
+    50%  { opacity: 0.45; }
+    82%  { opacity: 0.65; }
+    100% { transform: translate3d(125vw, 10vh, 0) rotate(-18deg); opacity: 0; }
 }
 @keyframes bgParticleRise {
-    0%   { transform: translate3d(0, 108vh, 0) scale(0.7); opacity: 0; }
-    12%  { opacity: 0.72; }
-    85%  { opacity: 0.55; }
-    100% { transform: translate3d(26px, -12vh, 0) scale(1.15); opacity: 0; }
+    0%   { transform: translate3d(0, 106vh, 0) scale(0.75); opacity: 0; }
+    10%  { opacity: 0.78; }
+    88%  { opacity: 0.62; }
+    100% { transform: translate3d(28px, -10vh, 0) scale(1.15); opacity: 0; }
 }
 .stApp::before {
     content: "";
     position: fixed;
-    inset: -16%;
+    top: -18vh;
+    left: -18vw;
+    width: 136vw;
+    height: 136vh;
     z-index: 0;
     pointer-events: none;
     background:
-        radial-gradient(46% 42% at 20% 18%, rgba(20, 184, 166, 0.24) 0%, rgba(20, 184, 166, 0.0) 70%),
-        radial-gradient(40% 36% at 58% 12%, rgba(99, 102, 241, 0.17) 0%, rgba(99, 102, 241, 0.0) 72%);
+        radial-gradient(42% 40% at 16% 18%, rgba(20, 184, 166, 0.24) 0%, rgba(20, 184, 166, 0.0) 70%),
+        radial-gradient(42% 38% at 84% 20%, rgba(99, 102, 241, 0.20) 0%, rgba(99, 102, 241, 0.0) 72%),
+        radial-gradient(40% 38% at 50% 52%, rgba(37, 99, 235, 0.13) 0%, rgba(37, 99, 235, 0.0) 72%);
     will-change: transform, opacity;
-    animation: obsidianAuroraA 14s ease-in-out infinite;
+    animation: obsidianAuroraA 13s ease-in-out infinite;
 }
 .stApp::after {
     content: "";
     position: fixed;
-    inset: -16%;
+    top: -18vh;
+    left: -18vw;
+    width: 136vw;
+    height: 136vh;
     z-index: 0;
     pointer-events: none;
     background:
-        radial-gradient(48% 44% at 82% 80%, rgba(59, 130, 246, 0.22) 0%, rgba(59, 130, 246, 0.0) 70%),
-        radial-gradient(38% 34% at 22% 86%, rgba(16, 185, 129, 0.16) 0%, rgba(16, 185, 129, 0.0) 72%);
+        radial-gradient(46% 42% at 82% 82%, rgba(59, 130, 246, 0.24) 0%, rgba(59, 130, 246, 0.0) 70%),
+        radial-gradient(42% 38% at 18% 84%, rgba(16, 185, 129, 0.20) 0%, rgba(16, 185, 129, 0.0) 72%),
+        radial-gradient(36% 34% at 52% 16%, rgba(45, 212, 191, 0.12) 0%, rgba(45, 212, 191, 0.0) 70%);
     will-change: transform, opacity;
-    animation: obsidianAuroraB 18s ease-in-out infinite;
+    animation: obsidianAuroraB 16s ease-in-out infinite;
+}
+[data-testid="stElementContainer"]:has(style) {
+    display: none !important;
+    height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
 }
 [data-testid="stElementContainer"]:has(.bg-ambient-stage) {
     position: fixed !important;
-    inset: 0 !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
     z-index: -1 !important;
     pointer-events: none !important;
     margin: 0 !important;
@@ -339,7 +368,10 @@ def inject_css(t: dict, is_dark: bool, is_beranda: bool = False, page_idx: int =
 }
 .bg-ambient-stage {
     position: fixed;
-    inset: 0;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
     z-index: 0;
     pointer-events: none;
     overflow: hidden;
@@ -348,94 +380,110 @@ def inject_css(t: dict, is_dark: bool, is_beranda: bool = False, page_idx: int =
     position: absolute;
     inset: -64px;
     background-image:
-        radial-gradient(rgba(148, 163, 184, 0.12) 1px, transparent 1px);
+        radial-gradient(rgba(148, 163, 184, 0.13) 1px, transparent 1px);
     background-size: 32px 32px;
-    mask-image: radial-gradient(ellipse 85% 80% at 50% 45%, rgba(0, 0, 0, 0.85) 25%, transparent 100%);
-    -webkit-mask-image: radial-gradient(ellipse 85% 80% at 50% 45%, rgba(0, 0, 0, 0.85) 25%, transparent 100%);
     will-change: transform;
-    animation: bgGridDrift 9s linear infinite;
+    animation: bgGridDrift 8s linear infinite;
 }
 .bg-orb {
     position: absolute;
     border-radius: 50%;
-    filter: blur(68px);
+    filter: blur(72px);
     will-change: transform;
 }
 .bg-orb-1 {
-    width: 380px;
-    height: 380px;
-    top: 6%;
-    left: 14%;
-    background: radial-gradient(circle, rgba(45, 212, 191, 0.22) 0%, rgba(45, 212, 191, 0) 70%);
-    animation: bgOrbFloat1 15s ease-in-out infinite;
-}
-.bg-orb-2 {
     width: 440px;
     height: 440px;
-    bottom: 4%;
-    right: 10%;
-    background: radial-gradient(circle, rgba(59, 130, 246, 0.22) 0%, rgba(99, 102, 241, 0.08) 48%, rgba(59, 130, 246, 0) 72%);
-    animation: bgOrbFloat2 19s ease-in-out infinite;
+    top: -4%;
+    left: 4%;
+    background: radial-gradient(circle, rgba(45, 212, 191, 0.24) 0%, rgba(45, 212, 191, 0) 70%);
+    animation: bgOrbFloat1 14s ease-in-out infinite;
+}
+.bg-orb-2 {
+    width: 480px;
+    height: 480px;
+    bottom: -6%;
+    right: 4%;
+    background: radial-gradient(circle, rgba(59, 130, 246, 0.24) 0%, rgba(99, 102, 241, 0.10) 48%, rgba(59, 130, 246, 0) 72%);
+    animation: bgOrbFloat2 17s ease-in-out infinite;
 }
 .bg-orb-3 {
-    width: 300px;
-    height: 300px;
-    top: 42%;
-    right: 26%;
-    background: radial-gradient(circle, rgba(16, 185, 129, 0.16) 0%, rgba(16, 185, 129, 0) 72%);
-    animation: bgOrbFloat3 17s ease-in-out infinite;
+    width: 400px;
+    height: 400px;
+    top: 8%;
+    right: 6%;
+    background: radial-gradient(circle, rgba(99, 102, 241, 0.20) 0%, rgba(99, 102, 241, 0) 72%);
+    animation: bgOrbFloat3 16s ease-in-out infinite;
+}
+.bg-orb-4 {
+    width: 420px;
+    height: 420px;
+    bottom: 6%;
+    left: 6%;
+    background: radial-gradient(circle, rgba(16, 185, 129, 0.20) 0%, rgba(16, 185, 129, 0) 72%);
+    animation: bgOrbFloat4 18s ease-in-out infinite;
 }
 .bg-ring {
     position: absolute;
     border-radius: 50%;
     border: 1px solid rgba(45, 212, 191, 0.16);
-    box-shadow: 0 0 28px rgba(45, 212, 191, 0.07), inset 0 0 28px rgba(59, 130, 246, 0.06);
+    box-shadow: 0 0 32px rgba(45, 212, 191, 0.08), inset 0 0 32px rgba(59, 130, 246, 0.07);
     will-change: transform;
 }
 .bg-ring-1 {
-    width: 520px;
-    height: 520px;
+    width: 560px;
+    height: 560px;
     top: -120px;
-    right: -90px;
+    right: -100px;
     border-style: dashed;
-    animation: bgRingSpinA 26s linear infinite;
+    animation: bgRingSpinA 24s linear infinite;
 }
 .bg-ring-2 {
-    width: 460px;
-    height: 460px;
+    width: 520px;
+    height: 520px;
     bottom: -150px;
-    left: 8%;
-    border-color: rgba(96, 165, 250, 0.15);
-    animation: bgRingSpinB 32s linear infinite;
+    left: -80px;
+    border-color: rgba(96, 165, 250, 0.16);
+    animation: bgRingSpinB 28s linear infinite;
 }
 .bg-beam {
     position: absolute;
-    top: -20%;
+    top: -20vh;
     left: 0;
-    width: 240px;
+    width: 280px;
     height: 150vh;
-    background: linear-gradient(90deg, transparent 0%, rgba(45, 212, 191, 0.055) 45%, rgba(96, 165, 250, 0.065) 55%, transparent 100%);
-    filter: blur(22px);
+    background: linear-gradient(90deg, transparent 0%, rgba(45, 212, 191, 0.065) 45%, rgba(96, 165, 250, 0.075) 55%, transparent 100%);
+    filter: blur(24px);
     will-change: transform, opacity;
-    animation: bgBeamSweep 15s ease-in-out infinite;
+    animation: bgBeamSweep 13s ease-in-out infinite;
+}
+.bg-beam-2 {
+    animation-delay: -6.5s;
+    background: linear-gradient(90deg, transparent 0%, rgba(99, 102, 241, 0.06) 45%, rgba(16, 185, 129, 0.065) 55%, transparent 100%);
 }
 .bg-pt {
     position: absolute;
     top: 0;
     border-radius: 50%;
-    background: radial-gradient(circle, rgba(165, 243, 252, 0.95) 0%, rgba(45, 212, 191, 0.35) 55%, transparent 100%);
-    box-shadow: 0 0 10px rgba(45, 212, 191, 0.45);
+    background: radial-gradient(circle, rgba(165, 243, 252, 0.95) 0%, rgba(45, 212, 191, 0.38) 55%, transparent 100%);
+    box-shadow: 0 0 10px rgba(45, 212, 191, 0.50);
     will-change: transform, opacity;
     animation: bgParticleRise linear infinite;
 }
-.bg-pt-1 { left: 12%; width: 4px; height: 4px; animation-duration: 12s; animation-delay: -2s; }
-.bg-pt-2 { left: 26%; width: 3px; height: 3px; animation-duration: 15s; animation-delay: -7s; }
-.bg-pt-3 { left: 39%; width: 5px; height: 5px; animation-duration: 18s; animation-delay: -4s; }
-.bg-pt-4 { left: 53%; width: 3px; height: 3px; animation-duration: 13s; animation-delay: -9s; }
-.bg-pt-5 { left: 67%; width: 4px; height: 4px; animation-duration: 16s; animation-delay: -1s; }
-.bg-pt-6 { left: 78%; width: 5px; height: 5px; animation-duration: 14s; animation-delay: -6s; }
-.bg-pt-7 { left: 88%; width: 3px; height: 3px; animation-duration: 17s; animation-delay: -11s; }
-.bg-pt-8 { left: 94%; width: 4px; height: 4px; animation-duration: 13.5s; animation-delay: -3.5s; }
+.bg-pt-1  { left:  4%; width: 4px; height: 4px; animation-duration: 11s; animation-delay: -1s; }
+.bg-pt-2  { left: 11%; width: 3px; height: 3px; animation-duration: 14s; animation-delay: -6s; }
+.bg-pt-3  { left: 18%; width: 5px; height: 5px; animation-duration: 16s; animation-delay: -3s; }
+.bg-pt-4  { left: 26%; width: 3px; height: 3px; animation-duration: 12s; animation-delay: -8s; }
+.bg-pt-5  { left: 34%; width: 4px; height: 4px; animation-duration: 15s; animation-delay: -2s; }
+.bg-pt-6  { left: 42%; width: 5px; height: 5px; animation-duration: 17s; animation-delay: -10s; }
+.bg-pt-7  { left: 50%; width: 3px; height: 3px; animation-duration: 13s; animation-delay: -4s; }
+.bg-pt-8  { left: 58%; width: 4px; height: 4px; animation-duration: 15.5s; animation-delay: -9s; }
+.bg-pt-9  { left: 66%; width: 5px; height: 5px; animation-duration: 14s; animation-delay: -1.5s; }
+.bg-pt-10 { left: 74%; width: 3px; height: 3px; animation-duration: 12.5s; animation-delay: -7s; }
+.bg-pt-11 { left: 81%; width: 4px; height: 4px; animation-duration: 16s; animation-delay: -5s; }
+.bg-pt-12 { left: 88%; width: 5px; height: 5px; animation-duration: 13.5s; animation-delay: -11s; }
+.bg-pt-13 { left: 93%; width: 3px; height: 3px; animation-duration: 14.5s; animation-delay: -3.5s; }
+.bg-pt-14 { left: 97%; width: 4px; height: 4px; animation-duration: 11.5s; animation-delay: -6.5s; }
 @media (prefers-reduced-motion: reduce) {
     .stApp::before, .stApp::after, .bg-grid-drift, .bg-orb, .bg-ring, .bg-beam, .bg-pt {
         animation: none !important;
@@ -456,7 +504,7 @@ def inject_css(t: dict, is_dark: bool, is_beranda: bool = False, page_idx: int =
 }}
 """
 
-    st.markdown(f"""
+    base_css = f"""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
 
@@ -531,16 +579,23 @@ footer,
     transition: none !important;
 }}
 [data-testid="stHeader"] {{
+    height: 2.3rem !important;
+    min-height: 0 !important;
     background: transparent !important;
     backdrop-filter: none !important;
+    pointer-events: none !important;
+}}
+[data-testid="stHeader"] button,
+[data-testid="stHeader"] [data-testid="stExpandSidebarButton"] {{
+    pointer-events: auto !important;
 }}
 
 .block-container,
 [data-testid="stMainBlockContainer"] {{
     max-width: 1240px !important;
     margin: 0 auto !important;
-    padding-top: 3.1rem !important;
-    padding-bottom: 3rem !important;
+    padding-top: 2.75rem !important;
+    padding-bottom: 2.6rem !important;
     padding-left: 2.2rem !important;
     padding-right: 2.2rem !important;
 }}
@@ -661,15 +716,12 @@ footer,
     margin-top: 12px;
 }}
 
-[data-testid="stMainBlockContainer"] > div {{
-    animation: pageReveal 320ms var(--ease) both;
-}}
 [data-baseweb="tab-panel"] {{
-    animation: tabReveal 280ms var(--ease) both;
+    animation: tabReveal 120ms var(--ease) both;
 }}
 [data-testid="stMain"] [data-testid="stImage"] img {{
     border-radius: 10px;
-    animation: imgReveal 360ms var(--ease) both;
+    animation: imgReveal 180ms var(--ease) both;
 }}
 
 /* ================= SIDEBAR (BISA DITUTUP PENUH + RAPAT ATAS) ================= */
@@ -889,7 +941,7 @@ footer,
     justify-content: space-between;
     gap: 18px;
     flex-wrap: nowrap;
-    margin-bottom: 14px;
+    margin-bottom: 22px;
     animation: cardRise 380ms var(--ease) both;
 }}
 @media (max-width: 980px) {{
@@ -902,7 +954,7 @@ footer,
 .pg-crumb {{
     font-size: 12px;
     color: var(--text-3);
-    margin-bottom: 4px;
+    margin-bottom: 6px;
 }}
 .pg-title {{
     font-size: 26px !important;
@@ -926,8 +978,8 @@ footer,
 .pg-sub {{
     font-size: 13.5px;
     color: var(--text-2);
-    margin: 6px 0 0 0;
-    line-height: 1.45;
+    margin: 9px 0 6px 0;
+    line-height: 1.5;
 }}
 .pg-pills {{
     display: flex;
@@ -1068,7 +1120,7 @@ footer,
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 16px;
     align-items: stretch;
-    margin: 14px 0 18px 0;
+    margin: 18px 0 20px 0;
 }}
 @media (max-width: 1040px) {{
     .b-kpi-grid {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }}
@@ -1562,27 +1614,41 @@ footer,
 .cm-grid-wrap {{
     margin-top: 8px;
 }}
+[data-testid="stMarkdownContainer"] table.cm-table,
 .cm-table {{
-    width: 100%;
-    border-collapse: separate;
-    border-spacing: 6px;
-    table-layout: fixed;
+    width: 100% !important;
+    border-collapse: separate !important;
+    border-spacing: 8px !important;
+    table-layout: fixed !important;
+    border: none !important;
+    margin: 0 !important;
 }}
+[data-testid="stMarkdownContainer"] table.cm-table th,
+[data-testid="stMarkdownContainer"] table.cm-table td,
+.cm-table th,
+.cm-table td {{
+    border: none !important;
+}}
+[data-testid="stMarkdownContainer"] table.cm-table th,
 .cm-table th {{
     font-size: 12px;
     font-weight: 500;
     color: var(--text-3);
-    text-align: center;
-    padding: 0 4px 4px 4px;
+    text-align: center !important;
+    padding: 0 4px 6px 4px !important;
+    background: transparent !important;
 }}
+[data-testid="stMarkdownContainer"] table.cm-table td.cm-row-lbl,
 .cm-row-lbl {{
-    font-size: 12px;
+    font-size: 12.5px;
     font-weight: 500;
     color: var(--text-2);
-    text-align: right;
-    padding-right: 8px !important;
-    width: 68px;
+    text-align: center !important;
+    vertical-align: middle !important;
+    padding: 0 8px !important;
+    width: 78px;
     white-space: nowrap;
+    background: transparent !important;
 }}
 .cm-cell,
 .cm-cell-sm {{
@@ -2071,6 +2137,238 @@ footer,
     color: var(--text);
     animation: cardRise 320ms var(--ease) both;
 }}
+.profile-shell {{
+    container-type: inline-size;
+    width: 100%;
+    margin-bottom: 18px;
+}}
+.profile-card {{
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 26px;
+    margin-bottom: 0;
+    padding: 24px 28px !important;
+    background: linear-gradient(135deg, rgba(15, 19, 28, 0.96) 0%, rgba(16, 24, 36, 0.92) 60%, rgba(18, 32, 38, 0.90) 100%) !important;
+}}
+.profile-card::before {{
+    content: "";
+    position: absolute;
+    top: -60px;
+    right: -40px;
+    width: 260px;
+    height: 260px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(45, 212, 191, 0.14) 0%, rgba(59, 130, 246, 0.06) 45%, transparent 72%);
+    pointer-events: none;
+}}
+.profile-photo-wrap {{
+    position: relative;
+    z-index: 1;
+    flex-shrink: 0;
+    width: 126px;
+    height: 126px;
+    border-radius: 28px;
+    padding: 3px;
+    background: linear-gradient(145deg, rgba(45, 212, 191, 0.65), rgba(59, 130, 246, 0.45) 55%, rgba(255, 255, 255, 0.14));
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.50), 0 0 28px rgba(45, 212, 191, 0.14);
+    transform: rotate(-1.5deg);
+    transition: transform 280ms var(--ease), box-shadow 280ms var(--ease);
+}}
+.profile-card:hover .profile-photo-wrap {{
+    transform: rotate(0deg) translateY(-2px);
+    box-shadow: 0 18px 36px rgba(0, 0, 0, 0.56), 0 0 34px rgba(45, 212, 191, 0.22);
+}}
+.profile-photo {{
+    width: 100% !important;
+    height: 100% !important;
+    max-width: none !important;
+    object-fit: cover !important;
+    object-position: center 16% !important;
+    border-radius: 25px !important;
+    display: block !important;
+    background: var(--surface-2);
+}}
+.profile-info {{
+    position: relative;
+    z-index: 1;
+    flex: 1 1 auto;
+    min-width: 0;
+}}
+.profile-eyebrow {{
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--accent-pine);
+    margin-bottom: 6px;
+}}
+.profile-eyebrow-dot {{
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent-pine);
+    box-shadow: 0 0 10px rgba(45, 212, 191, 0.75);
+}}
+.profile-head-row {{
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    flex-wrap: wrap;
+}}
+.profile-name {{
+    font-family: 'Newsreader', Georgia, serif;
+    font-size: 30px;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: -0.02em;
+    line-height: 1.12;
+    margin: 0;
+}}
+.profile-nim-tag {{
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-3);
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border);
+}}
+.profile-bio {{
+    font-size: 13.5px;
+    color: var(--text-2);
+    margin: 8px 0 16px 0;
+    line-height: 1.55;
+    max-width: 700px;
+}}
+.profile-pill-row {{
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}}
+.profile-chip {{
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--text-2);
+    line-height: 1.2;
+    transition: border-color 200ms ease, color 200ms ease, transform 200ms var(--ease);
+}}
+.profile-chip svg {{
+    width: 13px;
+    height: 13px;
+    flex-shrink: 0;
+    opacity: 0.8;
+}}
+.profile-chip-link {{
+    background: var(--accent-pine-soft);
+    border-color: var(--accent-pine-border);
+    color: var(--accent-pine) !important;
+    text-decoration: none !important;
+    font-weight: 600;
+}}
+.profile-chip-link:hover {{
+    transform: translateY(-2px);
+    filter: brightness(1.12);
+}}
+.profile-stats {{
+    position: relative;
+    z-index: 1;
+    flex-shrink: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(96px, 1fr));
+    gap: 10px;
+    padding-left: 24px;
+    border-left: 1px solid var(--border);
+}}
+.profile-stat-box {{
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    text-align: left;
+    transition: transform 200ms var(--ease), border-color 200ms ease;
+}}
+.profile-stat-box:hover {{
+    transform: translateY(-2px);
+    border-color: var(--border-strong);
+}}
+.profile-stat-val {{
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+}}
+.profile-stat-val span {{
+    color: var(--accent-pine);
+    font-size: 13px;
+    font-weight: 600;
+}}
+.profile-stat-lbl {{
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-2);
+    margin-top: 5px;
+    line-height: 1.25;
+}}
+.profile-stat-sub {{
+    font-size: 10.5px;
+    color: var(--text-3);
+    margin-top: 2px;
+    line-height: 1.25;
+}}
+@container (max-width: 980px) {{
+    .profile-card {{
+        flex-wrap: wrap;
+        gap: 20px 24px;
+        padding: 22px 24px !important;
+    }}
+    .profile-info {{
+        flex: 1 1 320px;
+    }}
+    .profile-stats {{
+        width: 100%;
+        flex-basis: 100%;
+        padding-left: 0;
+        padding-top: 16px;
+        border-left: none;
+        border-top: 1px solid var(--border);
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }}
+}}
+@container (max-width: 620px) {{
+    .profile-card {{
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+        padding: 20px !important;
+    }}
+    .profile-photo-wrap {{
+        width: 104px;
+        height: 104px;
+        border-radius: 22px;
+        transform: none;
+    }}
+    .profile-photo {{
+        border-radius: 19px !important;
+    }}
+    .profile-stats {{
+        grid-template-columns: 1fr;
+    }}
+}}
 .tech-grid {{
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -2260,6 +2558,252 @@ footer,
     margin-top: auto;
     padding-top: 4px;
 }}
+.st-key-tab_submit_wrap {{
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    width: 100% !important;
+    margin: 2px 0 18px 0 !important;
+}}
+.st-key-tab_row_res {{
+    margin-top: 10px !important;
+}}
+/* ================= BERANDA: SOROTAN ANALISIS EVALUASI & AKTIVITAS SESI ================= */
+.b-insight-section {{
+    margin: 8px 0 22px 0;
+}}
+.b-insight-head {{
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0 2px 14px 2px;
+    flex-wrap: wrap;
+}}
+.b-insight-grid {{
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    align-items: stretch;
+}}
+@media (max-width: 1020px) {{
+    .b-insight-grid {{ grid-template-columns: 1fr; }}
+}}
+.b-insight-card {{
+    position: relative;
+    overflow: hidden;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--accent-pine);
+    border-radius: var(--radius-card);
+    padding: 20px 22px 22px 22px;
+    box-shadow: var(--shadow-card);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+    min-width: 0;
+    animation: cardRise 320ms var(--ease) both;
+    transition: translate 220ms var(--ease), transform 220ms var(--ease), border-color 220ms ease, box-shadow 240ms var(--ease);
+}}
+.b-insight-card::before {{
+    content: "";
+    position: absolute;
+    top: -42px;
+    right: -42px;
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--ins-glow, rgba(45, 212, 191, 0.14)) 0%, transparent 70%);
+    pointer-events: none;
+    transition: transform 320ms var(--ease), opacity 260ms ease;
+}}
+.b-insight-card:hover {{
+    translate: 0 -4px;
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-hover);
+}}
+.b-insight-card:hover::before {{
+    transform: scale(1.18);
+}}
+.b-ins-top {{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}}
+.b-ins-eyebrow {{
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-3);
+}}
+.b-ins-badge {{
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text-2);
+    white-space: nowrap;
+}}
+.b-ins-val-row {{
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 6px;
+}}
+.b-ins-num {{
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+}}
+.b-ins-unit {{
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--text-3);
+    margin-left: 2px;
+}}
+.b-ins-model {{
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--text);
+    margin-top: 6px;
+    line-height: 1.3;
+}}
+.b-ins-bar-wrap {{
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}}
+.b-ins-bar-meta {{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    color: var(--text-3);
+}}
+.b-ins-bar-meta strong {{
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    color: var(--text-2);
+    font-weight: 600;
+}}
+.b-ins-note {{
+    font-size: 12.5px;
+    color: var(--text-2);
+    line-height: 1.5;
+    margin: 0;
+    padding-top: 10px;
+    border-top: 1px solid var(--border-soft);
+}}
+.b-session-grid {{
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    align-items: stretch;
+    margin: 6px 0 20px 0;
+}}
+@media (max-width: 820px) {{
+    .b-session-grid {{ grid-template-columns: 1fr; }}
+}}
+.b-session-tile {{
+    position: relative;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+    min-width: 0;
+    transition: translate 200ms var(--ease), transform 200ms var(--ease), border-color 200ms ease, background-color 200ms ease;
+}}
+.b-session-tile:hover {{
+    translate: 0 -2px;
+    border-color: var(--border-strong);
+}}
+.b-ses-lbl {{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-3);
+}}
+@keyframes livePulse {{
+    0%, 100% {{ transform: scale(1); opacity: 1; }}
+    50%      {{ transform: scale(1.35); opacity: 0.55; }}
+}}
+.b-ses-live {{
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 10.5px;
+    font-weight: 600;
+    text-transform: none;
+    letter-spacing: 0;
+    color: var(--accent-pine);
+}}
+.b-ses-live-dot {{
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent-pine);
+    animation: livePulse 1.8s ease-in-out infinite;
+}}
+.b-ses-val {{
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 23px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}}
+.b-ses-val-text {{
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+}}
+.b-ses-sub {{
+    font-size: 12px;
+    color: var(--text-3);
+    line-height: 1.4;
+}}
+.st-key-card_beranda_eval_chart,
+.st-key-card_beranda_eval_table,
+.st-key-card_beranda_riwayat {{
+    margin-bottom: 18px !important;
+}}
+.st-key-tab_submit_wrap > [data-testid="stVerticalBlock"],
+.st-key-tab_submit_wrap [data-testid="stElementContainer"],
+.st-key-tab_submit_wrap [data-testid="stFormSubmitButton"] {{
+    display: flex !important;
+    justify-content: center !important;
+    width: 100% !important;
+}}
+.st-key-tab_submit_wrap .stFormSubmitButton > button {{
+    width: 260px !important;
+    max-width: 100% !important;
+    margin: 0 auto !important;
+    min-height: 42px !important;
+    padding: 0 24px !important;
+    font-size: 13.5px !important;
+}}
 .res-insight-box {{
     margin: 12px 0 8px 0;
     padding: 10px 12px;
@@ -2343,8 +2887,7 @@ footer,
         transition-duration: 0.01ms !important;
     }}
 }}
-</style>
-""", unsafe_allow_html=True)
+"""
 
     # Animasi scroll 3D dua arah (scroll ke bawah & scroll ke atas) untuk seluruh fitur
     scroll_reveal_css = """
@@ -2387,6 +2930,7 @@ footer,
 @supports (animation-timeline: view()) {
     /* Baris & grid multi-kolom (Beranda, Tabular, Angka, Performa Model, Tentang) */
     .b-kpi-grid,
+    .b-insight-section,
     .perf-kpi-grid,
     .tech-grid,
     .st-key-beranda_row2,
@@ -2451,7 +2995,7 @@ footer,
     }
 }
 @media (prefers-reduced-motion: reduce) {
-    .b-kpi-grid, .perf-kpi-grid, .tech-grid,
+    .b-kpi-grid, .b-insight-section, .perf-kpi-grid, .tech-grid,
     .st-key-beranda_row2, .st-key-tab_row_form, .st-key-tab_row_res, .st-key-digit_row_main,
     [class*="st-key-card_"], .flask-bar, .prep-scroll-card, .res-card, .ed-card {
         animation-timeline: auto !important;
@@ -2461,7 +3005,11 @@ footer,
     }
 }
 """
-    st.markdown(f"<style>{page_assembly_css}\n{scroll_reveal_css}</style>", unsafe_allow_html=True)
+    return f"{base_css}\n{page_assembly_css}\n{scroll_reveal_css}\n</style>"
+
+
+def inject_css(t: dict, is_dark: bool, is_beranda: bool = False, page_idx: int = 0):
+    st.markdown(_build_cached_full_css(is_dark), unsafe_allow_html=True)
     if is_dark:
         st.markdown(
             '<div class="bg-ambient-stage" aria-hidden="true">'
@@ -2469,9 +3017,11 @@ footer,
             '  <div class="bg-orb bg-orb-1"></div>'
             '  <div class="bg-orb bg-orb-2"></div>'
             '  <div class="bg-orb bg-orb-3"></div>'
+            '  <div class="bg-orb bg-orb-4"></div>'
             '  <div class="bg-ring bg-ring-1"></div>'
             '  <div class="bg-ring bg-ring-2"></div>'
             '  <div class="bg-beam"></div>'
+            '  <div class="bg-beam bg-beam-2"></div>'
             '  <span class="bg-pt bg-pt-1"></span>'
             '  <span class="bg-pt bg-pt-2"></span>'
             '  <span class="bg-pt bg-pt-3"></span>'
@@ -2480,6 +3030,12 @@ footer,
             '  <span class="bg-pt bg-pt-6"></span>'
             '  <span class="bg-pt bg-pt-7"></span>'
             '  <span class="bg-pt bg-pt-8"></span>'
+            '  <span class="bg-pt bg-pt-9"></span>'
+            '  <span class="bg-pt bg-pt-10"></span>'
+            '  <span class="bg-pt bg-pt-11"></span>'
+            '  <span class="bg-pt bg-pt-12"></span>'
+            '  <span class="bg-pt bg-pt-13"></span>'
+            '  <span class="bg-pt bg-pt-14"></span>'
             '</div>',
             unsafe_allow_html=True,
         )
@@ -2564,7 +3120,7 @@ def get_digit_model():
     return _load_cached_model("digit", P.load_digit_model)
 
 
-@st.cache_data(ttl=10, show_spinner=False)
+@st.cache_data(ttl=600, show_spinner=False)
 def get_ready_map() -> dict[str, bool]:
     return {k: P.model_ready(k) for k in ("citra", "teks", "tabular", "digit")}
 
@@ -2577,6 +3133,14 @@ def get_info(name: str) -> dict:
 @st.cache_data(show_spinner=False)
 def read_sample_csv(path_str: str) -> pd.DataFrame:
     return pd.read_csv(path_str)
+
+
+@st.cache_data(show_spinner=False)
+def _load_profile_photo_b64() -> str:
+    photo_path = Path(__file__).resolve().parent / "assets" / "profile_paulus.jpg"
+    if not photo_path.exists():
+        return ""
+    return base64.b64encode(photo_path.read_bytes()).decode("ascii")
 
 
 @st.cache_data(show_spinner=False)
@@ -3055,12 +3619,13 @@ def _render_cm_html(cm, labels, label_map: dict | None = None):
             delay_ms = min((i * n + j) * (14 if compact else 65), 480)
             val_html = cnt_int_html(val, delay_ms) if (val > 0 and not compact) else str(val)
             cells.append(f'<td class="{cell_cls}" style="background:{bg};color:{fg};animation-delay:{delay_ms}ms;">{val_html}</td>')
-        lbl_w = ' style="width:26px;"' if compact else ""
+        lbl_w = ' style="width:32px;"' if compact else ' style="width:78px;"'
         rows_html.append(f'<tr><td class="cm-row-lbl"{lbl_w}>{html.escape(disp[i])}</td>{"".join(cells)}</tr>')
+    corner_w = "32px" if compact else "78px"
     st.markdown(
         f'<div class="cm-grid-wrap">'
         f'  <table class="cm-table">'
-        f'    <thead><tr><th></th>{hdr_cols}</tr></thead>'
+        f'    <thead><tr><th style="width:{corner_w};"></th>{hdr_cols}</tr></thead>'
         f'    <tbody>{"".join(rows_html)}</tbody>'
         f'  </table>'
         f'  <div class="cm-foot"><span>Baris = label asli</span><span>Kolom = prediksi</span></div>'
@@ -3260,7 +3825,7 @@ if _close_nonce > int(st.session_state.get("_handled_close_sb_nonce", 0)):
                 }}
             }};
             win.requestAnimationFrame(tryClose);
-            setTimeout(tryClose, 80);
+            setTimeout(tryClose, 25);
         }})();
         </script>
         """,
@@ -3436,8 +4001,82 @@ if page == PAGES[0]:
                     unsafe_allow_html=True,
                 )
 
-    # Baris 3: Grafik perbandingan hasil evaluasi 4 model (ter-cache)
+    # Baris 2.5: Sorotan Analisis Evaluasi Otomatis (3 kartu wawasan nyata dari info_*.json)
     eval_records = get_eval_records(IS_DARK)
+    if eval_records:
+        best_m = max(eval_records, key=lambda x: x["Akurasi"])
+        hard_m = min(eval_records, key=lambda x: x["Akurasi"])
+        avg_acc_all = sum(r["Akurasi"] for r in eval_records) / len(eval_records)
+        avg_f1_all = sum(r["F1-Score"] for r in eval_records) / len(eval_records)
+        total_test_n = sum(int(r["Data Uji"]) for r in eval_records)
+        spread_pp = best_m["Akurasi"] - hard_m["Akurasi"]
+        st.markdown(
+            f'<div class="b-insight-section">'
+            f'  <div class="b-insight-head">'
+            f'    <div>'
+            f'      <div class="sec-title">Sorotan analisis evaluasi</div>'
+            f'      <p class="sec-sub">Kesimpulan otomatis dari pengujian data test keempat model terlatih.</p>'
+            f'    </div>'
+            f'    <span class="ed-pill ed-pill-pine">Auto-Insight · {len(eval_records)} Model</span>'
+            f'  </div>'
+            f'  <div class="b-insight-grid">'
+            f'    <div class="b-insight-card d1" style="border-top-color:#2dd4bf;--ins-glow:rgba(45,212,191,0.16);">'
+            f'      <div>'
+            f'        <div class="b-ins-top">'
+            f'          <span class="b-ins-eyebrow">Performa tertinggi</span>'
+            f'          <span class="b-ins-badge">{html.escape(best_m["Algoritma"])}</span>'
+            f'        </div>'
+            f'        <div class="b-ins-val-row">'
+            f'          <div class="b-ins-num">{cnt_1d_html(best_m["Akurasi"], 40)}<span class="b-ins-unit">%</span></div>'
+            f'        </div>'
+            f'        <div class="b-ins-model">{html.escape(best_m["Model"])}</div>'
+            f'      </div>'
+            f'      <div class="b-ins-bar-wrap">'
+            f'        <div class="b-ins-bar-meta"><span>F1-Score Macro</span><strong>{best_m["F1-Score"]:.2f}%</strong></div>'
+            f'        <div class="bar-track"><div class="bar-fill" style="width:{best_m["F1-Score"]:.1f}%;background:#2dd4bf;animation-delay:80ms;"></div></div>'
+            f'      </div>'
+            f'      <p class="b-ins-note">Pola visual terstruktur pada {_format_int_id(best_m["Data Uji"])} sampel uji menghasilkan klasifikasi paling konsisten di antara keempat model.</p>'
+            f'    </div>'
+            f'    <div class="b-insight-card d2" style="border-top-color:#f59e0b;--ins-glow:rgba(245,158,11,0.15);">'
+            f'      <div>'
+            f'        <div class="b-ins-top">'
+            f'          <span class="b-ins-eyebrow">Paling menantang</span>'
+            f'          <span class="b-ins-badge">{html.escape(hard_m["Algoritma"])}</span>'
+            f'        </div>'
+            f'        <div class="b-ins-val-row">'
+            f'          <div class="b-ins-num">{cnt_1d_html(hard_m["Akurasi"], 100)}<span class="b-ins-unit">%</span></div>'
+            f'        </div>'
+            f'        <div class="b-ins-model">{html.escape(hard_m["Model"])}</div>'
+            f'      </div>'
+            f'      <div class="b-ins-bar-wrap">'
+            f'        <div class="b-ins-bar-meta"><span>F1-Score Macro</span><strong>{hard_m["F1-Score"]:.2f}%</strong></div>'
+            f'        <div class="bar-track"><div class="bar-fill" style="width:{hard_m["F1-Score"]:.1f}%;background:#f59e0b;animation-delay:140ms;"></div></div>'
+            f'      </div>'
+            f'      <p class="b-ins-note">Fitur campuran pada {_format_int_id(hard_m["Data Uji"])} data uji dan ketidakseimbangan kelas memberi tantangan terbesar (selisih {spread_pp:.1f}% dari puncak).</p>'
+            f'    </div>'
+            f'    <div class="b-insight-card d3" style="border-top-color:#3b82f6;--ins-glow:rgba(59,130,246,0.16);">'
+            f'      <div>'
+            f'        <div class="b-ins-top">'
+            f'          <span class="b-ins-eyebrow">Rata-rata &amp; skala uji</span>'
+            f'          <span class="b-ins-badge">{_format_int_id(total_test_n)} sampel</span>'
+            f'        </div>'
+            f'        <div class="b-ins-val-row">'
+            f'          <div class="b-ins-num">{cnt_1d_html(avg_acc_all, 160)}<span class="b-ins-unit">%</span></div>'
+            f'        </div>'
+            f'        <div class="b-ins-model">Rata-rata {len(eval_records)} Model Terlatih</div>'
+            f'      </div>'
+            f'      <div class="b-ins-bar-wrap">'
+            f'        <div class="b-ins-bar-meta"><span>Rata-rata F1-Macro</span><strong>{avg_f1_all:.2f}%</strong></div>'
+            f'        <div class="bar-track"><div class="bar-fill" style="width:{avg_f1_all:.1f}%;background:#3b82f6;animation-delay:200ms;"></div></div>'
+            f'      </div>'
+            f'      <p class="b-ins-note">Seluruh model dievaluasi terpisah dengan rentang akurasi {hard_m["Akurasi"]:.1f}% hingga {best_m["Akurasi"]:.1f}% tanpa training ulang di lokal.</p>'
+            f'    </div>'
+            f'  </div>'
+            f'</div>',
+            unsafe_allow_html=True,
+        )
+
+    # Baris 3: Grafik perbandingan hasil evaluasi 4 model (ter-cache)
     with st.container(border=True, key="card_beranda_eval_chart"):
         section_card(
             "Grafik perbandingan hasil evaluasi",
@@ -3519,9 +4158,61 @@ if page == PAGES[0]:
         else:
             st.info("Data evaluasi (`info_*.json`) belum tersedia.")
 
-    # Baris 5: Riwayat prediksi
+    # Baris 5: Riwayat prediksi + Ringkasan Aktivitas Sesi (Real-Time)
+    def _parse_pct(val) -> float:
+        try:
+            return max(0.0, min(100.0, float(str(val).replace("%", "").strip())))
+        except (TypeError, ValueError):
+            return 0.0
+
     with st.container(border=True, key="card_beranda_riwayat"):
-        section_card("Riwayat prediksi", "Lima prediksi terakhir pada sesi ini")
+        total_ses = len(riwayat_list)
+        if total_ses > 0:
+            model_counts: dict[str, int] = {}
+            for r_item in riwayat_list:
+                m_lbl = str(r_item.get("model", "-"))
+                model_counts[m_lbl] = model_counts.get(m_lbl, 0) + 1
+            top_m_name, top_m_cnt = max(model_counts.items(), key=lambda x: x[1])
+            avg_ses_conf = sum(_parse_pct(r_item.get("keyakinan", 0)) for r_item in riwayat_list) / total_ses
+            ses_badge_html = f'<span class="ed-pill ed-pill-pine">{total_ses} Prediksi</span>'
+            live_tag_html = '<span class="b-ses-live"><span class="b-ses-live-dot"></span>Aktif</span>'
+            ses_cnt_html = cnt_int_html(total_ses, 40)
+            ses_cnt_sub = f"terakhir pukul {html.escape(str(riwayat_list[-1].get('waktu', '-'))[:5])}"
+            ses_top_val = html.escape(top_m_name)
+            ses_top_sub = f"diuji {top_m_cnt} kali pada sesi ini"
+            ses_conf_html = f'{cnt_1d_html(avg_ses_conf, 90)}%'
+            ses_conf_bar = avg_ses_conf
+        else:
+            ses_badge_html = '<span class="ed-pill ed-pill-slate">0 Prediksi</span>'
+            live_tag_html = '<span style="font-size:10.5px;color:var(--text-3);text-transform:none;letter-spacing:0;">Menunggu uji</span>'
+            ses_cnt_html = "0"
+            ses_cnt_sub = "belum ada uji coba pada sesi ini"
+            ses_top_val = "Belum ada"
+            ses_top_sub = "pilih fitur model di sidebar kiri"
+            ses_conf_html = "0.0%"
+            ses_conf_bar = 0.0
+
+        section_card("Riwayat prediksi & aktivitas sesi", "Statistik real-time dan lima prediksi terakhir pada sesi ini", right_html=ses_badge_html)
+        st.markdown(
+            f'<div class="b-session-grid">'
+            f'  <div class="b-session-tile">'
+            f'    <div class="b-ses-lbl"><span>Total prediksi sesi</span>{live_tag_html}</div>'
+            f'    <div class="b-ses-val">{ses_cnt_html}</div>'
+            f'    <div class="b-ses-sub">{ses_cnt_sub}</div>'
+            f'  </div>'
+            f'  <div class="b-session-tile">'
+            f'    <div class="b-ses-lbl"><span>Model paling aktif</span></div>'
+            f'    <div class="b-ses-val b-ses-val-text" title="{ses_top_val}">{ses_top_val}</div>'
+            f'    <div class="b-ses-sub">{ses_top_sub}</div>'
+            f'  </div>'
+            f'  <div class="b-session-tile">'
+            f'    <div class="b-ses-lbl"><span>Rata-rata keyakinan</span></div>'
+            f'    <div class="b-ses-val">{ses_conf_html}</div>'
+            f'    <div class="bar-track" style="margin-top:2px;"><div class="bar-fill" style="width:{ses_conf_bar:.1f}%;background:#2dd4bf;animation-delay:120ms;"></div></div>'
+            f'  </div>'
+            f'</div>',
+            unsafe_allow_html=True,
+        )
         if not riwayat_list:
             st.markdown(
                 '<div class="empty-box">Belum ada riwayat prediksi pada sesi ini. '
@@ -3529,12 +4220,6 @@ if page == PAGES[0]:
                 unsafe_allow_html=True,
             )
         else:
-            def _parse_pct(val) -> float:
-                try:
-                    return max(0.0, min(100.0, float(str(val).replace("%", "").strip())))
-                except (TypeError, ValueError):
-                    return 0.0
-
             def _pill_cls(hasil_str: str) -> str:
                 low = hasil_str.lower()
                 if "neg" in low:
@@ -3682,6 +4367,16 @@ elif page == PAGES[1]:
                                         on_change=_pick_more,
                                     )
 
+                    st.markdown(
+                        '<div class="ed-card d2" style="margin-top:14px;padding:13px 16px;">'
+                        '  <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-3);margin-bottom:4px;">Catatan</div>'
+                        '  <p style="font-size:12.5px;color:var(--text-2);line-height:1.5;margin:0;">'
+                        '    Model dilatih dengan citra tangan berlatar polos sehingga latar sederhana memberikan akurasi terbaik.'
+                        '  </p>'
+                        '</div>',
+                        unsafe_allow_html=True,
+                    )
+
                 with col_out:
                     if img is not None:
                         add_key = hashlib.md5(img.tobytes()).hexdigest()
@@ -3789,8 +4484,6 @@ elif page == PAGES[1]:
                             f'</div>',
                             unsafe_allow_html=True,
                         )
-
-                st.caption("Catatan: model dilatih dengan citra tangan berlatar polos sehingga latar sederhana memberikan akurasi terbaik.")
 
             _citra_pred_fragment()
 
@@ -4148,7 +4841,8 @@ elif page == PAGES[3]:
                                     unsafe_allow_html=True,
                                 )
 
-                    kirim = st.form_submit_button("Prediksi pendapatan", type="primary", width="stretch")
+                    with st.container(key="tab_submit_wrap"):
+                        kirim = st.form_submit_button("Prediksi pendapatan", type="primary")
 
                 with st.container(key="tab_row_res"):
                     r1, r2, r3 = st.columns(3, gap="medium")
@@ -4564,8 +5258,65 @@ else:
     page_header(
         "Dashboard / Tentang",
         "Tentang dashboard",
-        "Spesifikasi arsitektur, tumpukan teknologi, dan daftar keempat model terlatih Modul 5 & Modul 6.",
+        "Identitas pembuat, spesifikasi arsitektur, tumpukan teknologi, dan daftar keempat model terlatih Modul 5 & Modul 6.",
         pills=[("Praktikum", "Modul 6"), ("Runtime", "Python 3.10 · PDM"), ("Total", "4 Model")],
+    )
+
+    profile_b64 = _load_profile_photo_b64()
+    photo_html = (
+        f'<div class="profile-photo-wrap">'
+        f'  <img class="profile-photo" src="data:image/jpeg;base64,{profile_b64}" alt="{html.escape(STUDENT_NAME)}">'
+        f'</div>'
+        if profile_b64
+        else ""
+    )
+    nim_display = STUDENT_NIM.replace("NIM ", "").strip()
+    gh_short = STUDENT_GITHUB.replace("https://github.com/", "")
+    about_accs = [
+        float(get_info(k)["test_accuracy"]) * 100.0
+        for k in ("citra", "teks", "tabular", "digit")
+        if get_info(k).get("test_accuracy") is not None
+    ]
+    avg_acc_val = (sum(about_accs) / len(about_accs)) if about_accs else 0.0
+    ready_n = sum(1 for k in ("citra", "teks", "tabular", "digit") if READY_MAP.get(k, False))
+    ico_campus = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>'
+    ico_mail = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>'
+    ico_gh = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>'
+    st.markdown(
+        f'<div class="profile-shell"><div class="ed-card profile-card">'
+        f'  {photo_html}'
+        f'  <div class="profile-info">'
+        f'    <div class="profile-eyebrow"><span class="profile-eyebrow-dot"></span>Pengembang Dashboard · Praktikum Modul 6</div>'
+        f'    <div class="profile-head-row">'
+        f'      <h2 class="profile-name">{html.escape(STUDENT_NAME)}</h2>'
+        f'      <span class="profile-nim-tag">NIM {html.escape(nim_display)}</span>'
+        f'    </div>'
+        f'    <p class="profile-bio">Mahasiswa Informatika {html.escape(STUDENT_INSTITUTION)} — merancang deployment tiga model Modul 5 (MobileNetV2, BERT, TabNet) dan satu model ekstra CNN MNIST dalam antarmuka Streamlit &amp; Flask.</p>'
+        f'    <div class="profile-pill-row">'
+        f'      <span class="profile-chip">{ico_campus}<span>{html.escape(STUDENT_INSTITUTION)}</span></span>'
+        f'      <span class="profile-chip">{ico_mail}<span>{html.escape(STUDENT_EMAIL)}</span></span>'
+        f'      <a class="profile-chip profile-chip-link" href="{html.escape(STUDENT_GITHUB)}" target="_blank" rel="noopener noreferrer">{ico_gh}<span>{html.escape(gh_short)}</span></a>'
+        f'    </div>'
+        f'  </div>'
+        f'  <div class="profile-stats">'
+        f'    <div class="profile-stat-box">'
+        f'      <div class="profile-stat-val">{ready_n}<span>/4</span></div>'
+        f'      <div class="profile-stat-lbl">Model siap</div>'
+        f'      <div class="profile-stat-sub">Citra · Teks · Tabular · CNN</div>'
+        f'    </div>'
+        f'    <div class="profile-stat-box">'
+        f'      <div class="profile-stat-val">{avg_acc_val:.1f}<span>%</span></div>'
+        f'      <div class="profile-stat-lbl">Rata-rata akurasi</div>'
+        f'      <div class="profile-stat-sub">Evaluasi 4 data test</div>'
+        f'    </div>'
+        f'    <div class="profile-stat-box">'
+        f'      <div class="profile-stat-val">2<span> app</span></div>'
+        f'      <div class="profile-stat-lbl">Antarmuka</div>'
+        f'      <div class="profile-stat-sub">Streamlit &amp; Flask API</div>'
+        f'    </div>'
+        f'  </div>'
+        f'</div></div>',
+        unsafe_allow_html=True,
     )
 
     tech_items = [
