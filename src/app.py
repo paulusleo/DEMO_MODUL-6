@@ -105,6 +105,7 @@ st.set_page_config(
     page_title="ML Dashboard",
     page_icon=":material/analytics:",
     layout="wide",
+    initial_sidebar_state="collapsed",
 )
 
 IS_DARK = True
@@ -113,20 +114,20 @@ IS_DARK = True
 def get_theme_tokens(is_dark: bool) -> dict:
     if is_dark:
         return {
-            "bg": "#080a0f",
-            "sidebar_bg": "rgba(13, 16, 23, 0.90)",
-            "surface": "rgba(15, 19, 28, 0.94)",
-            "surface_solid": "#11151e",
-            "surface_2": "rgba(25, 31, 44, 0.78)",
+            "bg": "#100f0e",
+            "sidebar_bg": "rgba(18, 17, 16, 0.92)",
+            "surface": "rgba(23, 22, 20, 0.92)",
+            "surface_solid": "#181715",
+            "surface_2": "rgba(35, 33, 30, 0.80)",
             "nav_active_bg": "rgba(45, 212, 191, 0.11)",
-            "border": "rgba(255, 255, 255, 0.085)",
-            "border_soft": "rgba(255, 255, 255, 0.055)",
-            "border_strong": "rgba(45, 212, 191, 0.34)",
-            "text": "#f3f4f6",
-            "text_2": "#cbd5e1",
-            "text_3": "#8b98ab",
-            "brand_bg": "linear-gradient(135deg, #10b981 0%, #0f766e 55%, #1d4ed8 100%)",
-            "brand_fg": "#ffffff",
+            "border": "rgba(242, 234, 222, 0.085)",
+            "border_soft": "rgba(242, 234, 222, 0.055)",
+            "border_strong": "rgba(214, 188, 152, 0.30)",
+            "text": "#f4f2ee",
+            "text_2": "#cfc9bf",
+            "text_3": "#948e85",
+            "brand_bg": "linear-gradient(135deg, #2b2926 0%, #1d1b19 100%)",
+            "brand_fg": "#f4efe6",
             "accent_pine": "#2dd4bf",
             "accent_pine_btn": "#0f766e",
             "accent_pine_hover": "#115e59",
@@ -139,21 +140,21 @@ def get_theme_tokens(is_dark: bool) -> dict:
             "accent_green_soft": "rgba(34, 197, 94, 0.14)",
             "accent_crimson": "#fb7185",
             "accent_crimson_soft": "rgba(244, 63, 94, 0.16)",
-            "accent_slate": "#94a3b8",
+            "accent_slate": "#9c968d",
             "btn_dark_bg": "linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)",
             "btn_dark_hover": "linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)",
             "btn_dark_fg": "#ffffff",
-            "track_bg": "rgba(255, 255, 255, 0.08)",
-            "input_bg": "rgba(11, 14, 20, 0.90)",
-            "grid_color": "rgba(255, 255, 255, 0.07)",
-            "plot_font": "#94a3b8",
-            "hover_bg": "#151a24",
-            "shadow": "0 4px 20px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06)",
-            "shadow_hover": "0 12px 32px rgba(0, 0, 0, 0.60), 0 0 0 1px rgba(45, 212, 191, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.10)",
-            "cm_zero_bg": "rgba(255, 255, 255, 0.04)",
-            "cm_zero_fg": "#94a3b8",
+            "track_bg": "rgba(242, 234, 222, 0.08)",
+            "input_bg": "rgba(16, 15, 14, 0.90)",
+            "grid_color": "rgba(242, 234, 222, 0.07)",
+            "plot_font": "#9e988f",
+            "hover_bg": "#1e1c1a",
+            "shadow": "0 6px 24px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 248, 238, 0.06)",
+            "shadow_hover": "0 14px 36px rgba(0, 0, 0, 0.62), 0 0 0 1px rgba(214, 188, 152, 0.20), inset 0 1px 0 rgba(255, 248, 238, 0.09)",
+            "cm_zero_bg": "rgba(242, 234, 222, 0.04)",
+            "cm_zero_fg": "#9c968d",
             "cm_low_bg": "rgba(59, 130, 246, 0.24)",
-            "cm_low_fg": "#e2e8f0",
+            "cm_low_fg": "#e8e4dd",
             "cm_high_bg": "linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)",
             "cm_high_fg": "#ffffff",
         }
@@ -249,102 +250,71 @@ def _build_cached_full_css(is_dark: bool) -> str:
     sidebar_bg = t["sidebar_bg"]
     page_assembly_css = _build_page_assembly_css(0)
 
-    # Latar hitam berefek obsidian FULL 100% LAYAR dengan animasi bergerak halus (edge-to-edge)
+    # Latar Smoked Charcoal Editorial — hangat, bertekstur halus, berkarakter studio (bukan neon AI)
     if is_dark:
         ambient_css = """
 .stApp {
-    background-color: #080a0f !important;
+    background-color: #100f0e !important;
+    background-image:
+        radial-gradient(62% 52% at 14% 8%, rgba(196, 166, 128, 0.11) 0%, rgba(196, 166, 128, 0.0) 68%),
+        radial-gradient(56% 50% at 86% 18%, rgba(126, 134, 144, 0.085) 0%, rgba(126, 134, 144, 0.0) 70%),
+        radial-gradient(60% 54% at 78% 88%, rgba(132, 96, 68, 0.11) 0%, rgba(132, 96, 68, 0.0) 70%),
+        linear-gradient(160deg, #121110 0%, #0e0d0c 48%, #13110f 100%) !important;
+    background-attachment: fixed !important;
 }
-@keyframes obsidianAuroraA {
-    0%   { transform: translate3d(-5%, -4%, 0) scale(1.02) rotate(0deg); opacity: 0.9; }
-    35%  { transform: translate3d(6%, 5%, 0) scale(1.12) rotate(5deg); opacity: 1; }
-    70%  { transform: translate3d(-2%, 7%, 0) scale(1.06) rotate(-4deg); opacity: 0.94; }
-    100% { transform: translate3d(-5%, -4%, 0) scale(1.02) rotate(0deg); opacity: 0.9; }
+@keyframes studioLightA {
+    0%   { transform: translate3d(-4%, -3%, 0) scale(1.0); opacity: 0.85; }
+    50%  { transform: translate3d(5%, 4%, 0) scale(1.08); opacity: 1; }
+    100% { transform: translate3d(-4%, -3%, 0) scale(1.0); opacity: 0.85; }
 }
-@keyframes obsidianAuroraB {
-    0%   { transform: translate3d(5%, 4%, 0) scale(1.03) rotate(0deg); opacity: 0.86; }
-    40%  { transform: translate3d(-7%, -5%, 0) scale(1.14) rotate(-6deg); opacity: 1; }
-    75%  { transform: translate3d(3%, -3%, 0) scale(1.08) rotate(3deg); opacity: 0.92; }
-    100% { transform: translate3d(5%, 4%, 0) scale(1.03) rotate(0deg); opacity: 0.86; }
+@keyframes studioLightB {
+    0%   { transform: translate3d(4%, 3%, 0) scale(1.02); opacity: 0.82; }
+    50%  { transform: translate3d(-5%, -4%, 0) scale(1.09); opacity: 0.98; }
+    100% { transform: translate3d(4%, 3%, 0) scale(1.02); opacity: 0.82; }
 }
-@keyframes bgGridDrift {
+@keyframes archGridDrift {
     0%   { transform: translate3d(0, 0, 0); }
-    100% { transform: translate3d(32px, 32px, 0); }
+    100% { transform: translate3d(48px, 48px, 0); }
 }
-@keyframes bgOrbFloat1 {
+@keyframes studioWashDrift1 {
     0%   { transform: translate3d(0, 0, 0) scale(1); }
-    33%  { transform: translate3d(18vw, 10vh, 0) scale(1.14); }
-    66%  { transform: translate3d(6vw, 22vh, 0) scale(0.95); }
+    50%  { transform: translate3d(10vw, 7vh, 0) scale(1.09); }
     100% { transform: translate3d(0, 0, 0) scale(1); }
 }
-@keyframes bgOrbFloat2 {
+@keyframes studioWashDrift2 {
     0%   { transform: translate3d(0, 0, 0) scale(1); }
-    35%  { transform: translate3d(-18vw, -12vh, 0) scale(1.16); }
-    70%  { transform: translate3d(-6vw, -22vh, 0) scale(0.94); }
+    50%  { transform: translate3d(-10vw, -8vh, 0) scale(1.10); }
     100% { transform: translate3d(0, 0, 0) scale(1); }
-}
-@keyframes bgOrbFloat3 {
-    0%   { transform: translate3d(0, 0, 0) scale(1); }
-    50%  { transform: translate3d(-16vw, 14vh, 0) scale(1.14); }
-    100% { transform: translate3d(0, 0, 0) scale(1); }
-}
-@keyframes bgOrbFloat4 {
-    0%   { transform: translate3d(0, 0, 0) scale(1); }
-    50%  { transform: translate3d(16vw, -14vh, 0) scale(1.12); }
-    100% { transform: translate3d(0, 0, 0) scale(1); }
-}
-@keyframes bgRingSpinA {
-    0%   { transform: perspective(900px) rotateX(66deg) rotateY(-14deg) rotateZ(0deg); }
-    100% { transform: perspective(900px) rotateX(66deg) rotateY(-14deg) rotateZ(360deg); }
-}
-@keyframes bgRingSpinB {
-    0%   { transform: perspective(900px) rotateX(70deg) rotateY(16deg) rotateZ(360deg); }
-    100% { transform: perspective(900px) rotateX(70deg) rotateY(16deg) rotateZ(0deg); }
-}
-@keyframes bgBeamSweep {
-    0%   { transform: translate3d(-35vw, -8vh, 0) rotate(-18deg); opacity: 0; }
-    18%  { opacity: 0.65; }
-    50%  { opacity: 0.45; }
-    82%  { opacity: 0.65; }
-    100% { transform: translate3d(125vw, 10vh, 0) rotate(-18deg); opacity: 0; }
-}
-@keyframes bgParticleRise {
-    0%   { transform: translate3d(0, 106vh, 0) scale(0.75); opacity: 0; }
-    10%  { opacity: 0.78; }
-    88%  { opacity: 0.62; }
-    100% { transform: translate3d(28px, -10vh, 0) scale(1.15); opacity: 0; }
 }
 .stApp::before {
     content: "";
     position: fixed;
-    top: -18vh;
-    left: -18vw;
-    width: 136vw;
-    height: 136vh;
+    top: -16vh;
+    left: -16vw;
+    width: 132vw;
+    height: 132vh;
     z-index: 0;
     pointer-events: none;
     background:
-        radial-gradient(42% 40% at 16% 18%, rgba(20, 184, 166, 0.24) 0%, rgba(20, 184, 166, 0.0) 70%),
-        radial-gradient(42% 38% at 84% 20%, rgba(99, 102, 241, 0.20) 0%, rgba(99, 102, 241, 0.0) 72%),
-        radial-gradient(40% 38% at 50% 52%, rgba(37, 99, 235, 0.13) 0%, rgba(37, 99, 235, 0.0) 72%);
+        radial-gradient(46% 42% at 20% 16%, rgba(204, 174, 136, 0.085) 0%, rgba(204, 174, 136, 0) 70%),
+        radial-gradient(42% 38% at 80% 78%, rgba(146, 108, 76, 0.09) 0%, rgba(146, 108, 76, 0) 72%);
     will-change: transform, opacity;
-    animation: obsidianAuroraA 13s ease-in-out infinite;
+    animation: studioLightA 24s ease-in-out infinite;
 }
 .stApp::after {
     content: "";
     position: fixed;
-    top: -18vh;
-    left: -18vw;
-    width: 136vw;
-    height: 136vh;
+    top: -16vh;
+    left: -16vw;
+    width: 132vw;
+    height: 132vh;
     z-index: 0;
     pointer-events: none;
     background:
-        radial-gradient(46% 42% at 82% 82%, rgba(59, 130, 246, 0.24) 0%, rgba(59, 130, 246, 0.0) 70%),
-        radial-gradient(42% 38% at 18% 84%, rgba(16, 185, 129, 0.20) 0%, rgba(16, 185, 129, 0.0) 72%),
-        radial-gradient(36% 34% at 52% 16%, rgba(45, 212, 191, 0.12) 0%, rgba(45, 212, 191, 0.0) 70%);
+        radial-gradient(44% 40% at 82% 20%, rgba(154, 160, 168, 0.06) 0%, rgba(154, 160, 168, 0) 70%),
+        radial-gradient(42% 38% at 18% 82%, rgba(114, 128, 114, 0.065) 0%, rgba(114, 128, 114, 0) 72%);
     will-change: transform, opacity;
-    animation: obsidianAuroraB 16s ease-in-out infinite;
+    animation: studioLightB 30s ease-in-out infinite;
 }
 [data-testid="stElementContainer"]:has(style) {
     display: none !important;
@@ -378,114 +348,51 @@ def _build_cached_full_css(is_dark: bool) -> str:
 }
 .bg-grid-drift {
     position: absolute;
-    inset: -64px;
+    inset: -96px;
     background-image:
-        radial-gradient(rgba(148, 163, 184, 0.13) 1px, transparent 1px);
-    background-size: 32px 32px;
+        linear-gradient(rgba(238, 228, 214, 0.032) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(238, 228, 214, 0.032) 1px, transparent 1px);
+    background-size: 48px 48px;
     will-change: transform;
-    animation: bgGridDrift 8s linear infinite;
+    animation: archGridDrift 28s linear infinite;
 }
-.bg-orb {
+.bg-studio-wash {
     position: absolute;
     border-radius: 50%;
-    filter: blur(72px);
+    filter: blur(110px);
     will-change: transform;
 }
-.bg-orb-1 {
-    width: 440px;
-    height: 440px;
-    top: -4%;
-    left: 4%;
-    background: radial-gradient(circle, rgba(45, 212, 191, 0.24) 0%, rgba(45, 212, 191, 0) 70%);
-    animation: bgOrbFloat1 14s ease-in-out infinite;
-}
-.bg-orb-2 {
-    width: 480px;
-    height: 480px;
-    bottom: -6%;
-    right: 4%;
-    background: radial-gradient(circle, rgba(59, 130, 246, 0.24) 0%, rgba(99, 102, 241, 0.10) 48%, rgba(59, 130, 246, 0) 72%);
-    animation: bgOrbFloat2 17s ease-in-out infinite;
-}
-.bg-orb-3 {
-    width: 400px;
-    height: 400px;
-    top: 8%;
-    right: 6%;
-    background: radial-gradient(circle, rgba(99, 102, 241, 0.20) 0%, rgba(99, 102, 241, 0) 72%);
-    animation: bgOrbFloat3 16s ease-in-out infinite;
-}
-.bg-orb-4 {
-    width: 420px;
-    height: 420px;
-    bottom: 6%;
-    left: 6%;
-    background: radial-gradient(circle, rgba(16, 185, 129, 0.20) 0%, rgba(16, 185, 129, 0) 72%);
-    animation: bgOrbFloat4 18s ease-in-out infinite;
-}
-.bg-ring {
-    position: absolute;
-    border-radius: 50%;
-    border: 1px solid rgba(45, 212, 191, 0.16);
-    box-shadow: 0 0 32px rgba(45, 212, 191, 0.08), inset 0 0 32px rgba(59, 130, 246, 0.07);
-    will-change: transform;
-}
-.bg-ring-1 {
+.bg-wash-1 {
     width: 560px;
     height: 560px;
-    top: -120px;
-    right: -100px;
-    border-style: dashed;
-    animation: bgRingSpinA 24s linear infinite;
+    top: -12%;
+    left: 6%;
+    background: radial-gradient(circle, rgba(212, 180, 140, 0.11) 0%, rgba(212, 180, 140, 0) 72%);
+    animation: studioWashDrift1 22s ease-in-out infinite;
 }
-.bg-ring-2 {
-    width: 520px;
-    height: 520px;
-    bottom: -150px;
-    left: -80px;
-    border-color: rgba(96, 165, 250, 0.16);
-    animation: bgRingSpinB 28s linear infinite;
+.bg-wash-2 {
+    width: 600px;
+    height: 600px;
+    bottom: -16%;
+    right: 4%;
+    background: radial-gradient(circle, rgba(144, 108, 78, 0.12) 0%, rgba(114, 126, 118, 0.05) 48%, rgba(144, 108, 78, 0) 74%);
+    animation: studioWashDrift2 26s ease-in-out infinite;
 }
-.bg-beam {
+.bg-grain {
     position: absolute;
-    top: -20vh;
-    left: 0;
-    width: 280px;
-    height: 150vh;
-    background: linear-gradient(90deg, transparent 0%, rgba(45, 212, 191, 0.065) 45%, rgba(96, 165, 250, 0.075) 55%, transparent 100%);
-    filter: blur(24px);
-    will-change: transform, opacity;
-    animation: bgBeamSweep 13s ease-in-out infinite;
+    inset: 0;
+    opacity: 0.042;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+    background-size: 200px 200px;
 }
-.bg-beam-2 {
-    animation-delay: -6.5s;
-    background: linear-gradient(90deg, transparent 0%, rgba(99, 102, 241, 0.06) 45%, rgba(16, 185, 129, 0.065) 55%, transparent 100%);
-}
-.bg-pt {
+.bg-vignette {
     position: absolute;
-    top: 0;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(165, 243, 252, 0.95) 0%, rgba(45, 212, 191, 0.38) 55%, transparent 100%);
-    box-shadow: 0 0 10px rgba(45, 212, 191, 0.50);
-    will-change: transform, opacity;
-    animation: bgParticleRise linear infinite;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 42%, transparent 48%, rgba(6, 5, 5, 0.52) 100%);
 }
-.bg-pt-1  { left:  4%; width: 4px; height: 4px; animation-duration: 11s; animation-delay: -1s; }
-.bg-pt-2  { left: 11%; width: 3px; height: 3px; animation-duration: 14s; animation-delay: -6s; }
-.bg-pt-3  { left: 18%; width: 5px; height: 5px; animation-duration: 16s; animation-delay: -3s; }
-.bg-pt-4  { left: 26%; width: 3px; height: 3px; animation-duration: 12s; animation-delay: -8s; }
-.bg-pt-5  { left: 34%; width: 4px; height: 4px; animation-duration: 15s; animation-delay: -2s; }
-.bg-pt-6  { left: 42%; width: 5px; height: 5px; animation-duration: 17s; animation-delay: -10s; }
-.bg-pt-7  { left: 50%; width: 3px; height: 3px; animation-duration: 13s; animation-delay: -4s; }
-.bg-pt-8  { left: 58%; width: 4px; height: 4px; animation-duration: 15.5s; animation-delay: -9s; }
-.bg-pt-9  { left: 66%; width: 5px; height: 5px; animation-duration: 14s; animation-delay: -1.5s; }
-.bg-pt-10 { left: 74%; width: 3px; height: 3px; animation-duration: 12.5s; animation-delay: -7s; }
-.bg-pt-11 { left: 81%; width: 4px; height: 4px; animation-duration: 16s; animation-delay: -5s; }
-.bg-pt-12 { left: 88%; width: 5px; height: 5px; animation-duration: 13.5s; animation-delay: -11s; }
-.bg-pt-13 { left: 93%; width: 3px; height: 3px; animation-duration: 14.5s; animation-delay: -3.5s; }
-.bg-pt-14 { left: 97%; width: 4px; height: 4px; animation-duration: 11.5s; animation-delay: -6.5s; }
 @media (prefers-reduced-motion: reduce) {
-    .stApp::before, .stApp::after, .bg-grid-drift, .bg-orb, .bg-ring, .bg-beam, .bg-pt {
+    .stApp::before, .stApp::after, .bg-grid-drift, .bg-studio-wash {
         animation: none !important;
     }
 }
@@ -578,26 +485,21 @@ footer,
     opacity: 0.98 !important;
     transition: none !important;
 }}
-[data-testid="stHeader"] {{
-    height: 2.3rem !important;
-    min-height: 0 !important;
-    background: transparent !important;
-    backdrop-filter: none !important;
-    pointer-events: none !important;
-}}
-[data-testid="stHeader"] button,
-[data-testid="stHeader"] [data-testid="stExpandSidebarButton"] {{
-    pointer-events: auto !important;
+[data-testid="stHeader"],
+[data-testid="stSidebar"],
+[data-testid="stSidebarCollapsedControl"],
+[data-testid="stExpandSidebarButton"] {{
+    display: none !important;
 }}
 
 .block-container,
 [data-testid="stMainBlockContainer"] {{
-    max-width: 1240px !important;
+    max-width: 1260px !important;
     margin: 0 auto !important;
-    padding-top: 2.75rem !important;
+    padding-top: 1.05rem !important;
     padding-bottom: 2.6rem !important;
-    padding-left: 2.2rem !important;
-    padding-right: 2.2rem !important;
+    padding-left: 2.0rem !important;
+    padding-right: 2.0rem !important;
 }}
 
 /* ================= PURE-CSS COUNT-UP (@property) & ANIMASI HALUS SESUAI VIDEO ================= */
@@ -724,55 +626,191 @@ footer,
     animation: imgReveal 180ms var(--ease) both;
 }}
 
-/* ================= SIDEBAR (BISA DITUTUP PENUH + RAPAT ATAS) ================= */
-[data-testid="stSidebar"] {{
-    background: var(--sidebar-bg) !important;
-    backdrop-filter: blur(16px) !important;
-    -webkit-backdrop-filter: blur(16px) !important;
-    border-right: 1px solid var(--border) !important;
-    z-index: 5;
+/* ================= TOP NAVBAR OBSIDIAN GLASS (MENGGANTIKAN SIDEBAR) ================= */
+[data-testid="stElementContainer"]:has(.st-key-top_navbar) {{
+    position: sticky !important;
+    top: 10px !important;
+    z-index: 60 !important;
+    margin-bottom: 14px !important;
 }}
-[data-testid="stSidebar"][aria-expanded="true"] {{
-    min-width: 248px !important;
-    max-width: 248px !important;
+.st-key-top_navbar {{
+    background: rgba(21, 20, 18, 0.88) !important;
+    backdrop-filter: blur(18px) !important;
+    -webkit-backdrop-filter: blur(18px) !important;
+    border: 1px solid rgba(242, 234, 222, 0.09) !important;
+    border-radius: 16px !important;
+    padding: 9px 22px !important;
+    margin-bottom: 34px !important;
+    box-shadow: 0 12px 34px rgba(0, 0, 0, 0.50), inset 0 1px 0 rgba(255, 248, 238, 0.06) !important;
+    transition: border-color 220ms ease, box-shadow 240ms ease !important;
 }}
-[data-testid="stSidebar"][aria-expanded="false"] {{
+.st-key-top_navbar:hover {{
+    border-color: rgba(214, 188, 152, 0.24) !important;
+}}
+.st-key-top_navbar [data-testid="stHorizontalBlock"] {{
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    flex-wrap: nowrap !important;
+}}
+.st-key-top_navbar [data-testid="stColumn"] {{
+    flex: 0 0 auto !important;
+    width: auto !important;
     min-width: 0 !important;
-    max-width: 0 !important;
-    width: 0 !important;
-    border-right: none !important;
 }}
-[data-testid="stElementContainer"]:has(iframe[height="0"]) {{
-    position: absolute !important;
-    width: 0 !important;
-    height: 0 !important;
+.st-key-top_navbar [data-testid="stElementContainer"],
+.st-key-top_navbar [data-testid="stMarkdownContainer"] {{
     margin: 0 !important;
+    width: auto !important;
+}}
+.nb-brand {{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 4px;
+    white-space: nowrap;
+}}
+.nb-brand-mark {{
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    background: var(--brand-bg);
+    color: var(--brand-fg);
+    border: 1px solid rgba(214, 188, 152, 0.28);
+    font-weight: 700;
+    font-size: 12.5px;
+    letter-spacing: -0.02em;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+}}
+.nb-brand-name {{
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -0.015em;
+    line-height: 1.15;
+}}
+.nb-status-pill {{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid var(--border);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-2);
+    white-space: nowrap;
+}}
+[data-testid="stMain"] .st-key-top_navbar .stButton > button,
+[data-testid="stMain"] .st-key-top_navbar .stButton > button[kind="secondary"],
+[data-testid="stMain"] .st-key-top_navbar .stButton > button[data-testid="stBaseButton-secondary"] {{
+    background: transparent !important;
+    border: 1px solid transparent !important;
+    color: var(--text-2) !important;
+    border-radius: 10px !important;
+    min-height: 38px !important;
+    padding: 7px 16px !important;
+    width: auto !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    white-space: nowrap !important;
+    box-shadow: none !important;
+    transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease, transform 200ms var(--ease) !important;
+}}
+[data-testid="stMain"] .st-key-top_navbar .stButton > button:hover,
+[data-testid="stMain"] .st-key-top_navbar .stButton > button[kind="secondary"]:hover,
+[data-testid="stMain"] .st-key-top_navbar .stButton > button[data-testid="stBaseButton-secondary"]:hover {{
+    background: rgba(255, 255, 255, 0.06) !important;
+    border-color: rgba(255, 255, 255, 0.10) !important;
+    color: var(--text) !important;
+    transform: translateY(-1px) !important;
+}}
+[data-testid="stMain"] .st-key-top_navbar .stButton > button[kind="primary"],
+[data-testid="stMain"] .st-key-top_navbar .stButton > button[data-testid="stBaseButton-primary"] {{
+    background: rgba(214, 188, 152, 0.13) !important;
+    border: 1px solid rgba(214, 188, 152, 0.34) !important;
+    color: #f7f4ee !important;
+    font-weight: 600 !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.38) !important;
+}}
+[data-testid="stMain"] .st-key-top_navbar .stButton > button[kind="primary"]:hover,
+[data-testid="stMain"] .st-key-top_navbar .stButton > button[data-testid="stBaseButton-primary"]:hover {{
+    background: rgba(214, 188, 152, 0.19) !important;
+    border-color: rgba(214, 188, 152, 0.48) !important;
+    transform: none !important;
+}}
+[data-testid="stMain"] .st-key-top_navbar .stButton > button p {{
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    white-space: nowrap !important;
+    font-size: 12.5px !important;
+    margin: 0 !important;
+}}
+[data-testid="stMain"] .st-key-top_navbar .stButton > button[kind="primary"] [data-testid="stIconMaterial"],
+[data-testid="stMain"] .st-key-top_navbar .stButton > button[data-testid="stBaseButton-primary"] [data-testid="stIconMaterial"] {{
+    color: #dfc39d !important;
+}}
+.app-footer {{
+    margin-top: 28px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    color: var(--text-3);
+}}
+.app-footer-left {{
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}}
+.app-footer-name {{
+    color: var(--text-2);
+    font-weight: 600;
+}}
+.app-footer-models {{
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}}
+.app-footer-m {{
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--text-2);
+    font-size: 11.5px;
+}}
+[data-testid="stElementContainer"]:has(iframe[height="416"]) {{
+    margin: 14px 0 24px 0 !important;
     padding: 0 !important;
-    overflow: hidden !important;
-    pointer-events: none !important;
-    opacity: 0 !important;
 }}
-[data-testid="stSidebarHeader"] {{
-    position: relative;
-    z-index: 3;
-    height: auto !important;
-    min-height: 0 !important;
-    padding: 12px 12px 2px 12px !important;
-    margin-bottom: 0 !important;
+[data-testid="stElementContainer"]:has(iframe[height="416"]) iframe {{
+    background: transparent !important;
+    border: none !important;
+    display: block !important;
 }}
-[data-testid="stSidebarContent"] {{
-    padding-top: 0 !important;
-}}
-[data-testid="stSidebarUserContent"] {{
-    padding: 4px 1rem 1rem 1rem !important;
-    margin-top: 0 !important;
-}}
-[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {{
-    gap: 0.45rem !important;
-}}
-[data-testid="stSidebar"] hr {{
-    margin: 10px 0 !important;
-    border-color: var(--border) !important;
+[data-testid="stPlotlyChart"],
+[data-testid="stPlotlyChart"] > div,
+[data-testid="stPlotlyChart"] .js-plotly-plot,
+[data-testid="stPlotlyChart"] .plot-container,
+[data-testid="stPlotlyChart"] .svg-container {{
+    width: 100% !important;
+    max-width: 100% !important;
 }}
 
 .brand-box {{
@@ -950,6 +988,52 @@ footer,
 .pg-head-left {{
     flex: 1 1 auto;
     min-width: 0;
+}}
+.pg-head-with-art {{
+    display: flex;
+    align-items: center;
+    gap: 22px;
+}}
+.pg-head-text {{
+    min-width: 0;
+    flex: 1 1 auto;
+}}
+@keyframes pgArtFloat {{
+    0%, 100% {{ transform: translate3d(0, 0, 0); }}
+    50%      {{ transform: translate3d(0, -5px, 0); }}
+}}
+@keyframes pgArtPop {{
+    0%   {{ opacity: 0; transform: translate3d(0, 14px, 0) scale(0.86); }}
+    100% {{ opacity: 1; transform: translate3d(0, 0, 0) scale(1); }}
+}}
+.pg-art-wrap {{
+    position: relative;
+    width: 102px;
+    height: 78px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: pgArtPop 420ms var(--ease) both;
+}}
+.pg-art-img {{
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    display: block;
+    filter: drop-shadow(0 16px 18px rgba(0, 0, 0, 0.82)) drop-shadow(0 5px 8px rgba(0, 0, 0, 0.56));
+    animation: pgArtFloat 4.6s ease-in-out 420ms infinite;
+    transition: transform 260ms var(--ease), filter 260ms ease;
+}}
+.pg-art-wrap:hover .pg-art-img {{
+    transform: translateY(-4px) scale(1.06);
+    filter: drop-shadow(0 22px 22px rgba(0, 0, 0, 0.90)) drop-shadow(0 8px 10px rgba(0, 0, 0, 0.62));
+}}
+@media (max-width: 640px) {{
+    .pg-head-with-art {{ gap: 14px; }}
+    .pg-art-wrap {{ width: 76px; height: 60px; }}
 }}
 .pg-crumb {{
     font-size: 12px;
@@ -2151,7 +2235,7 @@ footer,
     gap: 26px;
     margin-bottom: 0;
     padding: 24px 28px !important;
-    background: linear-gradient(135deg, rgba(15, 19, 28, 0.96) 0%, rgba(16, 24, 36, 0.92) 60%, rgba(18, 32, 38, 0.90) 100%) !important;
+    background: linear-gradient(135deg, rgba(24, 23, 21, 0.96) 0%, rgba(27, 25, 22, 0.94) 60%, rgba(30, 27, 23, 0.92) 100%) !important;
 }}
 .profile-card::before {{
     content: "";
@@ -2161,7 +2245,7 @@ footer,
     width: 260px;
     height: 260px;
     border-radius: 50%;
-    background: radial-gradient(circle, rgba(45, 212, 191, 0.14) 0%, rgba(59, 130, 246, 0.06) 45%, transparent 72%);
+    background: radial-gradient(circle, rgba(214, 188, 152, 0.09) 0%, rgba(160, 128, 92, 0.04) 48%, transparent 72%);
     pointer-events: none;
 }}
 .profile-photo-wrap {{
@@ -2594,7 +2678,6 @@ footer,
     overflow: hidden;
     background: var(--surface);
     border: 1px solid var(--border);
-    border-top: 3px solid var(--accent-pine);
     border-radius: var(--radius-card);
     padding: 20px 22px 22px 22px;
     box-shadow: var(--shadow-card);
@@ -2606,25 +2689,10 @@ footer,
     animation: cardRise 320ms var(--ease) both;
     transition: translate 220ms var(--ease), transform 220ms var(--ease), border-color 220ms ease, box-shadow 240ms var(--ease);
 }}
-.b-insight-card::before {{
-    content: "";
-    position: absolute;
-    top: -42px;
-    right: -42px;
-    width: 150px;
-    height: 150px;
-    border-radius: 50%;
-    background: radial-gradient(circle, var(--ins-glow, rgba(45, 212, 191, 0.14)) 0%, transparent 70%);
-    pointer-events: none;
-    transition: transform 320ms var(--ease), opacity 260ms ease;
-}}
 .b-insight-card:hover {{
     translate: 0 -4px;
     border-color: var(--border-strong);
     box-shadow: var(--shadow-hover);
-}}
-.b-insight-card:hover::before {{
-    transform: scale(1.18);
 }}
 .b-ins-top {{
     display: flex;
@@ -2893,20 +2961,20 @@ footer,
     scroll_reveal_css = """
 @keyframes scroll3DCard {
     0% {
-        opacity: 0.12;
-        transform: perspective(1000px) translate3d(0, 48px, -85px) rotateX(16deg) scale(0.93);
+        opacity: 0.14;
+        transform: perspective(1050px) translate3d(0, 44px, -78px) rotateX(15deg);
     }
     14% {
         opacity: 1;
-        transform: perspective(1000px) translate3d(0, 0, 0) rotateX(0deg) scale(1);
+        transform: perspective(1050px) translate3d(0, 0, 0) rotateX(0deg);
     }
     86% {
         opacity: 1;
-        transform: perspective(1000px) translate3d(0, 0, 0) rotateX(0deg) scale(1);
+        transform: perspective(1050px) translate3d(0, 0, 0) rotateX(0deg);
     }
     100% {
-        opacity: 0.12;
-        transform: perspective(1000px) translate3d(0, -44px, -80px) rotateX(-16deg) scale(0.93);
+        opacity: 0.14;
+        transform: perspective(1050px) translate3d(0, -40px, -72px) rotateX(-15deg);
     }
 }
 @keyframes scroll3DRow {
@@ -3014,36 +3082,61 @@ def inject_css(t: dict, is_dark: bool, is_beranda: bool = False, page_idx: int =
         st.markdown(
             '<div class="bg-ambient-stage" aria-hidden="true">'
             '  <div class="bg-grid-drift"></div>'
-            '  <div class="bg-orb bg-orb-1"></div>'
-            '  <div class="bg-orb bg-orb-2"></div>'
-            '  <div class="bg-orb bg-orb-3"></div>'
-            '  <div class="bg-orb bg-orb-4"></div>'
-            '  <div class="bg-ring bg-ring-1"></div>'
-            '  <div class="bg-ring bg-ring-2"></div>'
-            '  <div class="bg-beam"></div>'
-            '  <div class="bg-beam bg-beam-2"></div>'
-            '  <span class="bg-pt bg-pt-1"></span>'
-            '  <span class="bg-pt bg-pt-2"></span>'
-            '  <span class="bg-pt bg-pt-3"></span>'
-            '  <span class="bg-pt bg-pt-4"></span>'
-            '  <span class="bg-pt bg-pt-5"></span>'
-            '  <span class="bg-pt bg-pt-6"></span>'
-            '  <span class="bg-pt bg-pt-7"></span>'
-            '  <span class="bg-pt bg-pt-8"></span>'
-            '  <span class="bg-pt bg-pt-9"></span>'
-            '  <span class="bg-pt bg-pt-10"></span>'
-            '  <span class="bg-pt bg-pt-11"></span>'
-            '  <span class="bg-pt bg-pt-12"></span>'
-            '  <span class="bg-pt bg-pt-13"></span>'
-            '  <span class="bg-pt bg-pt-14"></span>'
+            '  <div class="bg-studio-wash bg-wash-1"></div>'
+            '  <div class="bg-studio-wash bg-wash-2"></div>'
+            '  <div class="bg-grain"></div>'
+            '  <div class="bg-vignette"></div>'
             '</div>',
             unsafe_allow_html=True,
         )
 
 
 # ============================================================
-# MEMUAT MODEL DENGAN MANAJEMEN MEMORI AMAN (TANPA MENGUBAH LOGIKA PREDIKSI)
+# MEMUAT MODEL DENGAN MANAJEMEN MEMORI AMAN (LOKAL WINDOWS & STREAMLIT CLOUD)
 # ============================================================
+def _get_available_ram_mb() -> int | None:
+    """Cek sisa RAM fisik & commit/pagefile bebas (MB) agar tidak terkena OOM / ResourceExhaustedError."""
+    try:
+        if os.name == "nt":
+            import ctypes
+
+            class _MEMSTAT(ctypes.Structure):
+                _fields_ = [
+                    ("dwLength", ctypes.c_ulong),
+                    ("dwMemoryLoad", ctypes.c_ulong),
+                    ("ullTotalPhys", ctypes.c_ulonglong),
+                    ("ullAvailPhys", ctypes.c_ulonglong),
+                    ("ullTotalPageFile", ctypes.c_ulonglong),
+                    ("ullAvailPageFile", ctypes.c_ulonglong),
+                    ("ullTotalVirtual", ctypes.c_ulonglong),
+                    ("ullAvailVirtual", ctypes.c_ulonglong),
+                    ("sullAvailExtendedVirtual", ctypes.c_ulonglong),
+                ]
+
+            stat = _MEMSTAT()
+            stat.dwLength = ctypes.sizeof(_MEMSTAT)
+            if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(stat)):
+                avail_phys = int(stat.ullAvailPhys // (1024 * 1024))
+                avail_commit = int(stat.ullAvailPageFile // (1024 * 1024))
+                return min(avail_phys, avail_commit)
+        elif Path("/proc/meminfo").exists():
+            for line in Path("/proc/meminfo").read_text(encoding="utf-8").splitlines():
+                if line.startswith("MemAvailable:"):
+                    return int(line.split()[1]) // 1024
+    except Exception:
+        pass
+    return None
+
+
+def _is_oom_error(exc: BaseException) -> bool:
+    """Deteksi MemoryError Python maupun TensorFlow ResourceExhaustedError (OOM)."""
+    if isinstance(exc, MemoryError):
+        return True
+    name = type(exc).__name__
+    msg = str(exc).lower()
+    return name == "ResourceExhaustedError" or "oom when allocating" in msg or "out of memory" in msg
+
+
 @st.cache_resource(show_spinner=False)
 def _get_model_registry() -> dict:
     return {
@@ -3052,19 +3145,33 @@ def _get_model_registry() -> dict:
     }
 
 
-def _release_backend_memory(evicted_keys: list[str]) -> None:
-    """Bebaskan sesi Keras/TF-Keras & memori Python saat model besar dilepas dari cache."""
-    if any(k in ("citra", "digit") for k in evicted_keys) and "keras" in sys.modules:
+def _release_backend_memory(evicted_keys: list[str] | None = None) -> None:
+    """Bebaskan sesi Keras/TF-Keras & memori Python saat model besar dilepas atau terjadi OOM."""
+    clear_all = evicted_keys is None
+    if (clear_all or any(k in ("citra", "digit") for k in evicted_keys)) and "keras" in sys.modules:
         try:
             sys.modules["keras"].backend.clear_session()
         except Exception:
             pass
-    if "teks" in evicted_keys and "tf_keras" in sys.modules:
+    if (clear_all or "teks" in evicted_keys) and "tf_keras" in sys.modules:
         try:
             sys.modules["tf_keras"].backend.clear_session()
         except Exception:
             pass
     gc.collect()
+
+
+def _warmup_graph(name: str, obj) -> None:
+    """Jalankan 1 kali dry-run ringan agar graph TensorFlow sudah terkompilasi pada model ringan."""
+    try:
+        if name == "digit":
+            obj.predict(np.zeros((1, 28, 28, 1), dtype=np.float32), verbose=0)
+        elif name == "citra":
+            info_c = P.load_info("citra")
+            sz = tuple(info_c.get("img_size", [160, 160]))
+            obj.predict(np.zeros((1, sz[0], sz[1], 3), dtype=np.float32), verbose=0)
+    except Exception:
+        pass
 
 
 def _load_cached_model(name: str, loader_fn):
@@ -3075,29 +3182,42 @@ def _load_cached_model(name: str, loader_fn):
         if name in reg["models"]:
             return reg["models"][name]
 
-        # BERT (~440 MB) membutuhkan ruang RAM besar: lepas model lain dulu sebelum memuat BERT,
-        # dan lepas BERT saat pindah ke model lain agar RAM/pagefile Windows tidak penuh.
-        evict_targets = (
-            [k for k in list(reg["models"].keys()) if k != "teks"]
-            if name == "teks"
-            else (["teks"] if "teks" in reg["models"] else [])
-        )
+        # BERT (~438 MB, puncak alokasi ~1.1 GB) selalu membutuhkan ruang commit bersih:
+        # lepas model lain dulu sebelum memuat BERT agar tidak memicu ResourceExhaustedError.
+        avail_mb = _get_available_ram_mb()
+        if name == "teks":
+            evict_targets = [k for k in list(reg["models"].keys()) if k != "teks"]
+        elif "teks" in reg["models"] and (avail_mb is None or avail_mb < 1800):
+            evict_targets = ["teks"]
+        else:
+            evict_targets = []
+
         if evict_targets:
             for k in evict_targets:
                 reg["models"].pop(k, None)
             _release_backend_memory(evict_targets)
         elif name == "teks":
-            gc.collect()
+            _release_backend_memory(["teks"])
 
         try:
-            reg["models"][name] = loader_fn()
-        except MemoryError:
-            # Coba bersihkan seluruh cache model lalu muat ulang sekali
-            all_keys = list(reg["models"].keys())
+            loaded = loader_fn()
+        except Exception as err:
+            if not _is_oom_error(err):
+                raise
+            # Bersihkan seluruh cache + variabel TF yang terlanjur teralokasi separuh, lalu coba ulang 1x
             reg["models"].clear()
-            _release_backend_memory(all_keys)
-            reg["models"][name] = loader_fn()
-        return reg["models"][name]
+            _release_backend_memory(None)
+            try:
+                loaded = loader_fn()
+            except Exception as retry_err:
+                if _is_oom_error(retry_err):
+                    _release_backend_memory(None)
+                    raise MemoryError(str(retry_err)) from retry_err
+                raise
+
+        _warmup_graph(name, loaded)
+        reg["models"][name] = loaded
+        return loaded
 
 
 def _is_model_warm(name: str) -> bool:
@@ -3191,9 +3311,22 @@ def _load_profile_photo_b64() -> str:
 
 
 @st.cache_data(show_spinner=False)
+def _load_model_3d_b64(model_key: str) -> str:
+    art_path = Path(__file__).resolve().parent / "assets" / f"icon_{model_key}_3d.png"
+    if not art_path.exists():
+        return ""
+    return base64.b64encode(art_path.read_bytes()).decode("ascii")
+
+
+@st.cache_data(show_spinner=False)
 def get_sample_citra_names() -> list[str]:
     folder = P.MODEL_DIR / "citra" / "contoh"
     return [p.name for p in sorted(folder.glob("*.png"))] if folder.exists() else []
+
+
+@st.cache_data(show_spinner=False)
+def get_sample_citra_image(fname: str) -> Image.Image:
+    return Image.open(P.MODEL_DIR / "citra" / "contoh" / fname).copy()
 
 
 @st.cache_data(show_spinner=False)
@@ -3231,11 +3364,12 @@ def make_sample_digit_image(digit: int) -> Image.Image:
 
 def _style_plotly_with_tokens(fig, tok: dict, height: int = 260, margin: dict | None = None, **kwargs):
     fig.update_layout(
+        autosize=True,
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
         font=dict(family="Plus Jakarta Sans, Inter, system-ui, -apple-system, sans-serif", color=tok["plot_font"], size=11.5),
         height=height,
-        margin=margin or dict(l=8, r=10, t=10, b=8),
+        margin=margin or dict(l=8, r=8, t=10, b=8),
         hoverlabel=dict(bgcolor=tok["hover_bg"], bordercolor=tok["border"], font=dict(color=tok["text"], size=12)),
         transition=dict(duration=420, easing="cubic-in-out"),
         **kwargs,
@@ -3370,11 +3504,11 @@ def build_beranda_eval_bar_fig(is_dark: bool):
         fig,
         tok,
         height=330,
-        margin=dict(l=10, r=12, t=22, b=36),
+        margin=dict(l=6, r=6, t=24, b=40),
         barmode="group",
-        bargap=0.24,
-        bargroupgap=0.08,
-        legend=dict(orientation="h", y=-0.18, x=0.0, xanchor="left", font=dict(size=11.5, color=tok["text_2"])),
+        bargap=0.20,
+        bargroupgap=0.07,
+        legend=dict(orientation="h", y=-0.18, x=0.5, xanchor="center", font=dict(size=11.5, color=tok["text_2"])),
     )
     fig.update_xaxes(showgrid=False)
     fig.update_yaxes(range=[0, 112], dtick=20, ticksuffix="%")
@@ -3462,7 +3596,13 @@ def render_tab_bar(tabs: list[str], state_key: str) -> str:
     return active
 
 
-def page_header(crumb: str, title: str, subtitle: str, pills: list[tuple[str, str]] | None = None):
+def page_header(
+    crumb: str,
+    title: str,
+    subtitle: str,
+    pills: list[tuple[str, str]] | None = None,
+    model_key: str | None = None,
+):
     pills_html = ""
     if pills:
         items = "".join(
@@ -3470,13 +3610,31 @@ def page_header(crumb: str, title: str, subtitle: str, pills: list[tuple[str, st
             for k, v in pills
         )
         pills_html = f'<div class="pg-pills">{items}</div>'
+
+    art_b64 = _load_model_3d_b64(model_key) if model_key else ""
+    if art_b64:
+        left_inner = (
+            f'<div class="pg-head-with-art">'
+            f'  <div class="pg-art-wrap">'
+            f'    <img class="pg-art-img" src="data:image/png;base64,{art_b64}" alt="{html.escape(title)}">'
+            f'  </div>'
+            f'  <div class="pg-head-text">'
+            f'    <div class="pg-crumb">{html.escape(crumb)}</div>'
+            f'    <div class="pg-title">{html.escape(title)}</div>'
+            f'    <p class="pg-sub">{html.escape(subtitle)}</p>'
+            f'  </div>'
+            f'</div>'
+        )
+    else:
+        left_inner = (
+            f'<div class="pg-crumb">{html.escape(crumb)}</div>'
+            f'<div class="pg-title">{html.escape(title)}</div>'
+            f'<p class="pg-sub">{html.escape(subtitle)}</p>'
+        )
+
     st.markdown(
         f'<div class="pg-head-wrap">'
-        f'  <div class="pg-head-left">'
-        f'    <div class="pg-crumb">{html.escape(crumb)}</div>'
-        f'    <div class="pg-title">{html.escape(title)}</div>'
-        f'    <p class="pg-sub">{html.escape(subtitle)}</p>'
-        f'  </div>'
+        f'  <div class="pg-head-left">{left_inner}</div>'
         f'  {pills_html}'
         f'</div>',
         unsafe_allow_html=True,
@@ -3839,7 +3997,6 @@ PAGES = [
 
 def _nav_to(target_page: str):
     st.session_state["nav_page"] = target_page
-    st.session_state["close_sb_nonce"] = st.session_state.get("close_sb_nonce", 0) + 1
 
 
 if "nav_page" not in st.session_state or st.session_state["nav_page"] not in PAGES:
@@ -3849,77 +4006,26 @@ page = st.session_state["nav_page"]
 READY_MAP = get_ready_map()
 inject_css(T, IS_DARK, is_beranda=(page == PAGES[0]), page_idx=PAGES.index(page))
 
-_close_nonce = int(st.session_state.get("close_sb_nonce", 0))
-if _close_nonce > int(st.session_state.get("_handled_close_sb_nonce", 0)):
-    st.session_state["_handled_close_sb_nonce"] = _close_nonce
-    components.html(
-        f"""
-        <script>
-        (function() {{
-            const nonce = {_close_nonce};
-            const win = window.parent;
-            if (!win || !win.document || win.__lastClosedSbNonce === nonce) return;
-            const tryClose = () => {{
-                if (win.__lastClosedSbNonce === nonce) return;
-                const doc = win.document;
-                const sb = doc.querySelector('[data-testid="stSidebar"]');
-                if (!sb || sb.getAttribute('aria-expanded') !== 'true') {{
-                    win.__lastClosedSbNonce = nonce;
-                    return;
-                }}
-                const btn =
-                    doc.querySelector('[data-testid="stSidebarCollapseButton"] button') ||
-                    doc.querySelector('[data-testid="stSidebarHeader"] button') ||
-                    doc.querySelector('[data-testid="stSidebar"] button[aria-label*="Collapse" i]') ||
-                    doc.querySelector('[data-testid="stSidebar"] button[aria-label*="Close" i]');
-                if (btn) {{
-                    win.__lastClosedSbNonce = nonce;
-                    btn.click();
-                }}
-            }};
-            win.requestAnimationFrame(tryClose);
-            setTimeout(tryClose, 25);
-        }})();
-        </script>
-        """,
-        height=0,
-    )
-
-st.sidebar.markdown(
-    '<div class="brand-box">'
-    '  <div class="brand-mark">ML</div>'
-    '  <div class="brand-name">ML Dashboard</div>'
-    '</div>',
-    unsafe_allow_html=True,
-)
-
-st.sidebar.markdown('<div class="sb-section-lbl">MENU</div>', unsafe_allow_html=True)
-with st.sidebar.container(key="sb_nav_group", gap=None):
-    for idx, nav_label in enumerate(PAGES):
-        is_active = page == nav_label
-        st.button(
-            nav_label,
-            key=f"sb_nav_{idx}",
-            type="primary" if is_active else "secondary",
-            width="stretch",
-            on_click=_nav_to,
-            args=(nav_label,),
+# ================= TOP NAVBAR HORIZONTAL (MENGGANTIKAN SIDEBAR) =================
+with st.container(key="top_navbar"):
+    nb_cols = st.columns(7, gap="small", vertical_alignment="center")
+    with nb_cols[0]:
+        st.markdown(
+            '<div class="nb-brand">'
+            '  <div class="nb-brand-mark">ML</div>'
+            '  <div class="nb-brand-name">ML Dashboard</div>'
+            '</div>',
+            unsafe_allow_html=True,
         )
-
-st.sidebar.markdown('<div class="sb-section-lbl" style="padding-top:14px;">STATUS MODEL</div>', unsafe_allow_html=True)
-_sb_models = [("citra", "Citra"), ("teks", "Teks"), ("tabular", "Tabular"), ("digit", "Angka")]
-sb_rows = []
-for key, nama in _sb_models:
-    ready = READY_MAP.get(key, False)
-    dot_cls = "dot-ready" if ready else "dot-missing"
-    status_txt = "Siap" if ready else "Belum"
-    sb_rows.append(
-        f'<div class="sb-status-row">'
-        f'  <span>{html.escape(nama)}</span>'
-        f'  <span class="sb-status-badge"><span class="status-dot {dot_cls}"></span>{status_txt}</span>'
-        f'</div>'
-    )
-st.sidebar.markdown("".join(sb_rows), unsafe_allow_html=True)
+    for idx, nav_label in enumerate(PAGES):
+        with nb_cols[idx + 1]:
+            st.button(
+                nav_label,
+                key=f"top_nav_{idx}",
+                type="primary" if page == nav_label else "secondary",
+                on_click=_nav_to,
+                args=(nav_label,),
+            )
 
 
 # ============================================================
@@ -3963,7 +4069,7 @@ if page == PAGES[0]:
         else "waktu,model,input,hasil,keyakinan\n".encode()
     )
 
-    h_left, h_right = st.columns([2.35, 1.35], vertical_alignment="bottom")
+    h_left, h_right = st.columns([2.85, 0.95], vertical_alignment="bottom")
     with h_left:
         st.markdown(
             '<div class="pg-crumb">Dashboard / Beranda</div>'
@@ -3972,48 +4078,634 @@ if page == PAGES[0]:
             unsafe_allow_html=True,
         )
     with h_right:
-        hr1, hr2 = st.columns([1.22, 0.92], gap="small", vertical_alignment="center")
-        with hr1:
-            dot_hdr = "dot-ready" if ready_count == len(beranda_models) else "dot-missing"
-            st.markdown(
-                f'<div class="b-ready-pill"><span class="status-dot {dot_hdr}"></span>'
-                f'<span>{ready_count} dari {len(beranda_models)} model siap</span></div>',
-                unsafe_allow_html=True,
-            )
-        with hr2:
-            with st.container(key="beranda_dl_wrap"):
-                st.download_button(
-                    "Unduh riwayat",
-                    hist_csv_bytes,
-                    "riwayat_prediksi.csv",
-                    "text/csv",
-                    type="primary",
-                    width="stretch",
-                    disabled=len(riwayat_list) == 0,
-                    key="dl_riwayat_top",
-                )
+        dot_hdr = "dot-ready" if ready_count == len(beranda_models) else "dot-missing"
+        st.markdown(
+            f'<div class="b-ready-pill"><span class="status-dot {dot_hdr}"></span>'
+            f'<span>{ready_count} dari {len(beranda_models)} model siap</span></div>',
+            unsafe_allow_html=True,
+        )
 
-    # Baris 1: 4 kartu KPI dengan angka menghitung naik & sparkline tergambar (sesuai video)
-    kpi_html_parts = []
+    # Baris 1: 4 kartu KPI dalam Carousel 3D Spotlight interaktif dengan ilustrasi 3D timbul di setiap model
+    carousel_cards_html = []
+    carousel_tabs_html = []
     for idx, (key, title, algo, line_color) in enumerate(beranda_models):
         info = get_info(key)
         acc_val = info.get("test_accuracy")
-        val_html = f'{cnt_1d_html(float(acc_val) * 100.0, idx * 80)}<span class="bk-pct">%</span>' if acc_val is not None else "—"
+        acc_str = f"{float(acc_val) * 100.0:.1f}" if acc_val is not None else "—"
+        rep = info.get("report") or {}
+        f1_val = float(rep.get("macro avg", {}).get("f1-score", 0.0)) * 100.0
+        hist = info.get("history") or {}
+        n_ep = len(next(iter(hist.values()), [])) if hist else 0
         vals = _val_acc_series(info)
         spark_svg = _sparkline_svg(vals, line_color)
-        kpi_html_parts.append(
-            f'<div class="b-kpi-card d{idx + 1}">'
-            f'  <div class="bk-head">'
-            f'    <div><div class="bk-title">{html.escape(title)}</div><div class="bk-algo">{html.escape(algo)}</div></div>'
-            f'    <div class="bk-icon">{SVG_ICONS[key]}</div>'
+        art_b64 = _load_model_3d_b64(key)
+        art_html = (
+            f'<div class="cf-art-wrap" aria-hidden="true">'
+            f'  <img class="cf-art-img" src="data:image/png;base64,{art_b64}" alt="{html.escape(title)}">'
+            f'</div>'
+            if art_b64
+            else f'<div class="cf-icon">{SVG_ICONS[key]}</div>'
+        )
+        carousel_cards_html.append(
+            f'<div class="cf-card" data-idx="{idx}" style="--c-accent:{line_color};">'
+            f'  <div class="cf-card-clip" aria-hidden="true">'
+            f'    <span class="cf-card-glow"></span>'
+            f'    <span class="cf-card-hairline"></span>'
+            f'    <span class="cf-sheen"></span>'
             f'  </div>'
-            f'  <div class="bk-val">{val_html}</div>'
-            f'  <div class="bk-sub">Akurasi data test</div>'
+            f'  {art_html}'
+            f'  <div class="cf-head">'
+            f'    <div>'
+            f'      <div class="cf-title">{html.escape(title)}</div>'
+            f'      <div class="cf-algo">{html.escape(algo)}</div>'
+            f'    </div>'
+            f'  </div>'
+            f'  <div class="cf-val-row">'
+            f'    <div class="cf-val">{acc_str}<span class="cf-pct">%</span></div>'
+            f'    <div class="cf-meta-pills">'
+            f'      <span class="cf-mpill">F1 {f1_val:.1f}%</span>'
+            f'      <span class="cf-mpill">{n_ep} ep</span>'
+            f'    </div>'
+            f'  </div>'
+            f'  <div class="cf-sub">Akurasi data test</div>'
             f'  {spark_svg}'
-            f'  <div class="bk-foot">Validasi per epoch</div>'
+            f'  <div class="cf-foot"><span>Validasi per epoch</span><span class="cf-idx-lbl">0{idx + 1} / 04</span></div>'
             f'</div>'
         )
-    st.markdown(f'<div class="b-kpi-grid">{"".join(kpi_html_parts)}</div>', unsafe_allow_html=True)
+        carousel_tabs_html.append(
+            f'<button type="button" class="cf-tab" data-idx="{idx}" style="--c-accent:{line_color};">'
+            f'  <span class="cf-tab-dot"></span><span>{html.escape(title)}</span>'
+            f'</button>'
+        )
+
+    carousel_html = f"""<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * {{ box-sizing: border-box; user-select: none; -webkit-user-select: none; }}
+  html, body {{
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    color: #f3f4f6;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    overflow: hidden;
+  }}
+  .cf-root {{
+    width: 100%;
+    padding: 34px 0 8px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }}
+  .cf-stage-wrap {{
+    position: relative;
+    width: 100%;
+    height: 298px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }}
+  .cf-stage {{
+    position: relative;
+    width: 100%;
+    height: 100%;
+    perspective: 1350px;
+    transform-style: preserve-3d;
+    cursor: grab;
+    touch-action: pan-y;
+  }}
+  .cf-stage.dragging {{
+    cursor: grabbing;
+  }}
+  .cf-card {{
+    position: absolute;
+    left: 50%;
+    top: 54%;
+    width: 396px;
+    max-width: 82vw;
+    height: 242px;
+    padding: 22px 24px 18px 24px;
+    border-radius: 16px;
+    background: rgba(24, 23, 21, 0.96);
+    border: 1px solid rgba(242, 234, 222, 0.09);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: visible;
+    transform-origin: center center;
+    backface-visibility: hidden;
+    will-change: transform, opacity, filter;
+    transition:
+      transform 620ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 480ms ease,
+      filter 480ms ease,
+      border-color 340ms ease,
+      box-shadow 420ms ease;
+  }}
+  .cf-stage.dragging .cf-card {{
+    transition: opacity 200ms ease, filter 200ms ease, border-color 200ms ease;
+  }}
+  .cf-card-clip {{
+    position: absolute;
+    inset: 0;
+    border-radius: 16px;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+  }}
+  .cf-card-glow {{
+    position: absolute;
+    top: -46px;
+    right: -36px;
+    width: 210px;
+    height: 210px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(148, 163, 184, 0.14) 0%, transparent 72%);
+    opacity: 0;
+    transition: opacity 420ms ease;
+  }}
+  .cf-card-hairline {{
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.24) 50%, transparent 100%);
+    opacity: 0;
+    transition: opacity 380ms ease;
+  }}
+  .cf-sheen {{
+    position: absolute;
+    top: -20%;
+    left: -130%;
+    width: 70%;
+    height: 150%;
+    background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.09) 50%, transparent 80%);
+    pointer-events: none;
+    z-index: 2;
+  }}
+  /* Ilustrasi 3D timbul (pop-out melayang di sudut kanan atas kartu) */
+  .cf-art-wrap {{
+    position: absolute;
+    top: -46px;
+    right: 16px;
+    width: 136px;
+    height: 102px;
+    z-index: 6;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    pointer-events: none;
+    transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1), opacity 420ms ease;
+  }}
+  .cf-art-img {{
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    display: block;
+    filter: drop-shadow(0 18px 18px rgba(0, 0, 0, 0.86)) drop-shadow(0 6px 8px rgba(0, 0, 0, 0.58));
+    transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1), filter 360ms ease;
+  }}
+  @keyframes cfArtPop {{
+    0%   {{ opacity: 0.65; transform: translate3d(0, 16px, 0) scale(0.84) rotate(-2deg); }}
+    62%  {{ opacity: 1; transform: translate3d(0, -4px, 0) scale(1.04) rotate(0.6deg); }}
+    100% {{ opacity: 1; transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }}
+  }}
+  @keyframes cfArtFloat {{
+    0%, 100% {{ transform: translate3d(0, 0, 0); }}
+    50%      {{ transform: translate3d(0, -6px, 0); }}
+  }}
+  @keyframes cfSheenSweep {{
+    0%   {{ left: -110%; opacity: 0; }}
+    20%  {{ opacity: 1; }}
+    100% {{ left: 155%; opacity: 0; }}
+  }}
+  @keyframes cfNumFocus {{
+    0%   {{ opacity: 0.55; transform: translateY(6px) scale(0.95); }}
+    100% {{ opacity: 1; transform: translateY(0) scale(1); }}
+  }}
+  .cf-card[data-pos="0"].just-focused .cf-sheen {{
+    animation: cfSheenSweep 760ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }}
+  .cf-card[data-pos="0"].just-focused .cf-val {{
+    animation: cfNumFocus 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }}
+  .cf-card[data-pos="0"].just-focused .cf-art-img {{
+    animation:
+      cfArtPop 560ms cubic-bezier(0.22, 1, 0.36, 1) both,
+      cfArtFloat 4.2s ease-in-out 560ms infinite;
+  }}
+  .cf-card[data-pos="0"] {{
+    z-index: 4;
+    opacity: 1;
+    filter: brightness(1.05);
+    border-color: rgba(255, 255, 255, 0.17);
+    box-shadow:
+      0 26px 56px rgba(0, 0, 0, 0.84),
+      0 10px 24px rgba(0, 0, 0, 0.65),
+      inset 0 1px 0 rgba(255, 255, 255, 0.09);
+    cursor: pointer;
+  }}
+  .cf-card[data-pos="0"]:hover .cf-art-wrap {{
+    transform: translate3d(0, -5px, 0) scale(1.04);
+  }}
+  .cf-card[data-pos="0"] .cf-card-glow {{ opacity: 0.55; }}
+  .cf-card[data-pos="0"] .cf-card-hairline {{ opacity: 0.9; }}
+
+  .cf-card[data-pos="-1"],
+  .cf-card[data-pos="1"] {{
+    z-index: 2;
+    opacity: 0.44;
+    filter: brightness(0.60) saturate(0.72);
+    box-shadow: 0 16px 34px rgba(0, 0, 0, 0.65);
+    cursor: pointer;
+  }}
+  .cf-card[data-pos="-1"] .cf-art-wrap,
+  .cf-card[data-pos="1"] .cf-art-wrap {{
+    transform: translate3d(0, 10px, 0) scale(0.84);
+    opacity: 0.78;
+  }}
+  .cf-card[data-pos="-1"]:hover,
+  .cf-card[data-pos="1"]:hover {{
+    opacity: 0.72;
+    filter: brightness(0.84) saturate(0.92);
+    border-color: rgba(255, 255, 255, 0.18);
+  }}
+  .cf-card[data-pos="2"] {{
+    z-index: 1;
+    opacity: 0.10;
+    filter: brightness(0.38) blur(1px);
+    pointer-events: none;
+  }}
+
+  .cf-head {{
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    padding-right: 146px;
+    min-height: 44px;
+  }}
+  .cf-title {{
+    font-size: 14.5px;
+    font-weight: 600;
+    color: #f3f4f6;
+    letter-spacing: -0.01em;
+    line-height: 1.25;
+  }}
+  .cf-algo {{
+    font-size: 12px;
+    color: #9ca3af;
+    margin-top: 2px;
+  }}
+  .cf-icon {{
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #cbd5e1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }}
+  .cf-val-row {{
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 6px;
+  }}
+  .cf-val {{
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 34px;
+    font-weight: 700;
+    color: #f9fafb;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }}
+  .cf-pct {{
+    font-size: 17px;
+    font-weight: 500;
+    color: #9ca3af;
+    margin-left: 2px;
+  }}
+  .cf-meta-pills {{
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }}
+  .cf-mpill {{
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 11px;
+    font-weight: 500;
+    color: #cbd5e1;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    white-space: nowrap;
+  }}
+  .cf-sub {{
+    position: relative;
+    z-index: 1;
+    font-size: 11.5px;
+    color: #6b7280;
+    margin: 2px 0 8px 0;
+  }}
+  .bk-spark {{
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 38px;
+    display: block;
+    overflow: visible;
+  }}
+  .bk-spark-path {{
+    fill: none;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 320;
+    stroke-dashoffset: 0;
+  }}
+  @keyframes sparkRedraw {{
+    from {{ stroke-dashoffset: 320; }}
+    to   {{ stroke-dashoffset: 0; }}
+  }}
+  .cf-card[data-pos="0"].just-focused .bk-spark-path {{
+    animation: sparkRedraw 680ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }}
+  .cf-foot {{
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    color: #6b7280;
+    margin-top: 6px;
+  }}
+  .cf-idx-lbl {{
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 11px;
+    color: #9ca3af;
+  }}
+
+  /* Tombol panah kiri & kanan */
+  .cf-nav-btn {{
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 6;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(15, 19, 28, 0.88);
+    color: #e5e7eb;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(8px);
+    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), border-color 200ms ease, background-color 200ms ease, color 200ms ease;
+  }}
+  .cf-nav-btn:hover {{
+    border-color: rgba(45, 212, 191, 0.48);
+    background: rgba(22, 30, 44, 0.96);
+    color: #2dd4bf;
+    transform: translateY(-50%) scale(1.07);
+  }}
+  .cf-nav-btn:active {{
+    transform: translateY(-50%) scale(0.95);
+  }}
+  .cf-prev {{ left: 8px; }}
+  .cf-next {{ right: 8px; }}
+
+  /* Bar Tab 4 Model di bawah carousel */
+  .cf-tabs {{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+    padding: 5px 6px;
+    border-radius: 999px;
+    background: rgba(21, 20, 18, 0.86);
+    border: 1px solid rgba(242, 234, 222, 0.09);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.38);
+  }}
+  .cf-tab {{
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 13px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: #9ca3af;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 220ms ease, color 220ms ease, border-color 220ms ease, transform 200ms ease;
+  }}
+  .cf-tab:hover {{
+    color: #f3f4f6;
+    background: rgba(255, 255, 255, 0.04);
+  }}
+  .cf-tab.active {{
+    color: #f9fafb;
+    font-weight: 600;
+    background: rgba(255, 255, 255, 0.09);
+    border-color: rgba(255, 255, 255, 0.18);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.48);
+  }}
+  .cf-tab-dot {{
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #525b6a;
+    transition: background-color 220ms ease, box-shadow 220ms ease;
+  }}
+  .cf-tab.active .cf-tab-dot {{
+    background: #e2e8f0;
+    box-shadow: 0 0 6px rgba(226, 232, 240, 0.45);
+  }}
+  @media (max-width: 680px) {{
+    .cf-art-wrap {{ top: -36px; right: 12px; width: 106px; height: 80px; }}
+    .cf-head {{ padding-right: 112px; }}
+    .cf-tabs {{ border-radius: 14px; }}
+    .cf-tab {{ padding: 5px 10px; font-size: 11.5px; }}
+  }}
+</style>
+</head>
+<body>
+<div class="cf-root">
+  <div class="cf-stage-wrap">
+    <div class="cf-stage" id="cfStage" tabindex="0">
+      {"".join(carousel_cards_html)}
+    </div>
+  </div>
+  <div class="cf-tabs" id="cfTabs">
+    {"".join(carousel_tabs_html)}
+  </div>
+</div>
+
+<script>
+(function() {{
+  const stage = document.getElementById('cfStage');
+  const cards = Array.from(stage.querySelectorAll('.cf-card'));
+  const tabs = Array.from(document.querySelectorAll('#cfTabs .cf-tab'));
+  const N = cards.length;
+  let active = 0;
+  let dragX = 0;
+  let startX = null;
+  let pointerId = null;
+  let moved = false;
+
+  function getOffsetX() {{
+    const w = window.innerWidth;
+    if (w < 580) return 165;
+    if (w < 860) return 268;
+    return 384;
+  }}
+
+  function relPos(i) {{
+    let d = (i - active) % N;
+    if (d < 0) d += N;
+    if (d === N - 1) return -1;
+    return d;
+  }}
+
+  function applyLayout(extraShiftPx, animateFocus) {{
+    const ox = getOffsetX();
+    cards.forEach((card, i) => {{
+      const rel = relPos(i);
+      card.setAttribute('data-pos', String(rel));
+      card.classList.remove('just-focused');
+      const shift = extraShiftPx || 0;
+      let tx = 0, ty = 0, tz = 0, sc = 1.05, ry = 0;
+      if (rel === 0) {{
+        tx = shift * 0.45;
+        ty = 0;
+        tz = 0;
+        sc = 1.05;
+        ry = (shift / ox) * 12;
+      }} else if (rel === 1) {{
+        tx = ox + shift * 0.35;
+        ty = 8;
+        tz = -125;
+        sc = 0.85;
+        ry = -24;
+      }} else if (rel === -1) {{
+        tx = -ox + shift * 0.35;
+        ty = 8;
+        tz = -125;
+        sc = 0.85;
+        ry = 24;
+      }} else {{
+        tx = 0;
+        ty = 16;
+        tz = -240;
+        sc = 0.70;
+        ry = 0;
+      }}
+      card.style.transform = `translate(-50%, -50%) translate3d(${{tx.toFixed(1)}}px, ${{ty}}px, ${{tz}}px) scale(${{sc}}) rotateY(${{ry.toFixed(1)}}deg)`;
+      if (animateFocus && rel === 0) {{
+        void card.offsetWidth;
+        card.classList.add('just-focused');
+      }}
+    }});
+    tabs.forEach((tb, i) => tb.classList.toggle('active', i === active));
+  }}
+
+  function goTo(idx) {{
+    active = ((idx % N) + N) % N;
+    applyLayout(0, true);
+  }}
+
+  tabs.forEach((tb) => {{
+    tb.addEventListener('click', () => goTo(Number(tb.dataset.idx)));
+  }});
+
+  cards.forEach((card) => {{
+    card.addEventListener('click', () => {{
+      if (moved) return;
+      const idx = Number(card.dataset.idx);
+      if (idx === active) {{
+        goTo(active + 1);
+      }} else {{
+        goTo(idx);
+      }}
+    }});
+  }});
+
+  stage.addEventListener('pointerdown', (e) => {{
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    startX = e.clientX;
+    dragX = 0;
+    moved = false;
+    pointerId = e.pointerId;
+    stage.classList.add('dragging');
+    try {{ stage.setPointerCapture(pointerId); }} catch (_) {{}}
+  }});
+
+  stage.addEventListener('pointermove', (e) => {{
+    if (startX === null) return;
+    dragX = e.clientX - startX;
+    if (Math.abs(dragX) > 6) moved = true;
+    const clamped = Math.max(-140, Math.min(140, dragX));
+    applyLayout(clamped, false);
+  }});
+
+  function finishDrag() {{
+    if (startX === null) return;
+    const finalDx = dragX;
+    startX = null;
+    dragX = 0;
+    stage.classList.remove('dragging');
+    if (pointerId !== null) {{
+      try {{ stage.releasePointerCapture(pointerId); }} catch (_) {{}}
+      pointerId = null;
+    }}
+    if (finalDx <= -45) {{
+      goTo(active + 1);
+    }} else if (finalDx >= 45) {{
+      goTo(active - 1);
+    }} else {{
+      applyLayout(0, false);
+    }}
+    setTimeout(() => {{ moved = false; }}, 40);
+  }}
+
+  stage.addEventListener('pointerup', finishDrag);
+  stage.addEventListener('pointercancel', finishDrag);
+
+  stage.addEventListener('keydown', (e) => {{
+    if (e.key === 'ArrowRight') {{ e.preventDefault(); goTo(active + 1); }}
+    if (e.key === 'ArrowLeft')  {{ e.preventDefault(); goTo(active - 1); }}
+  }});
+
+  window.addEventListener('resize', () => applyLayout(0, false));
+  applyLayout(0, true);
+}})();
+</script>
+</body>
+</html>"""
+    components.html(carousel_html, height=416, scrolling=False)
 
     # Baris 2: Akurasi validasi per epoch (kiri) + Alur deployment (kanan) — tinggi identik presisi 425px
     with st.container(key="beranda_row2"):
@@ -4073,7 +4765,7 @@ if page == PAGES[0]:
             f'    <span class="ed-pill ed-pill-pine">Auto-Insight · {len(eval_records)} Model</span>'
             f'  </div>'
             f'  <div class="b-insight-grid">'
-            f'    <div class="b-insight-card d1" style="border-top-color:#2dd4bf;--ins-glow:rgba(45,212,191,0.16);">'
+            f'    <div class="b-insight-card d1">'
             f'      <div>'
             f'        <div class="b-ins-top">'
             f'          <span class="b-ins-eyebrow">Performa tertinggi</span>'
@@ -4086,11 +4778,11 @@ if page == PAGES[0]:
             f'      </div>'
             f'      <div class="b-ins-bar-wrap">'
             f'        <div class="b-ins-bar-meta"><span>F1-Score Macro</span><strong>{best_m["F1-Score"]:.2f}%</strong></div>'
-            f'        <div class="bar-track"><div class="bar-fill" style="width:{best_m["F1-Score"]:.1f}%;background:#2dd4bf;animation-delay:80ms;"></div></div>'
+            f'        <div class="bar-track"><div class="bar-fill" style="width:{best_m["F1-Score"]:.1f}%;background:#d6bc98;animation-delay:80ms;"></div></div>'
             f'      </div>'
             f'      <p class="b-ins-note">Pola visual terstruktur pada {_format_int_id(best_m["Data Uji"])} sampel uji menghasilkan klasifikasi paling konsisten di antara keempat model.</p>'
             f'    </div>'
-            f'    <div class="b-insight-card d2" style="border-top-color:#f59e0b;--ins-glow:rgba(245,158,11,0.15);">'
+            f'    <div class="b-insight-card d2">'
             f'      <div>'
             f'        <div class="b-ins-top">'
             f'          <span class="b-ins-eyebrow">Paling menantang</span>'
@@ -4103,11 +4795,11 @@ if page == PAGES[0]:
             f'      </div>'
             f'      <div class="b-ins-bar-wrap">'
             f'        <div class="b-ins-bar-meta"><span>F1-Score Macro</span><strong>{hard_m["F1-Score"]:.2f}%</strong></div>'
-            f'        <div class="bar-track"><div class="bar-fill" style="width:{hard_m["F1-Score"]:.1f}%;background:#f59e0b;animation-delay:140ms;"></div></div>'
+            f'        <div class="bar-track"><div class="bar-fill" style="width:{hard_m["F1-Score"]:.1f}%;background:#d6bc98;animation-delay:140ms;"></div></div>'
             f'      </div>'
             f'      <p class="b-ins-note">Fitur campuran pada {_format_int_id(hard_m["Data Uji"])} data uji dan ketidakseimbangan kelas memberi tantangan terbesar (selisih {spread_pp:.1f}% dari puncak).</p>'
             f'    </div>'
-            f'    <div class="b-insight-card d3" style="border-top-color:#3b82f6;--ins-glow:rgba(59,130,246,0.16);">'
+            f'    <div class="b-insight-card d3">'
             f'      <div>'
             f'        <div class="b-ins-top">'
             f'          <span class="b-ins-eyebrow">Rata-rata &amp; skala uji</span>'
@@ -4120,7 +4812,7 @@ if page == PAGES[0]:
             f'      </div>'
             f'      <div class="b-ins-bar-wrap">'
             f'        <div class="b-ins-bar-meta"><span>Rata-rata F1-Macro</span><strong>{avg_f1_all:.2f}%</strong></div>'
-            f'        <div class="bar-track"><div class="bar-fill" style="width:{avg_f1_all:.1f}%;background:#3b82f6;animation-delay:200ms;"></div></div>'
+            f'        <div class="bar-track"><div class="bar-fill" style="width:{avg_f1_all:.1f}%;background:#d6bc98;animation-delay:200ms;"></div></div>'
             f'      </div>'
             f'      <p class="b-ins-note">Seluruh model dievaluasi terpisah dengan rentang akurasi {hard_m["Akurasi"]:.1f}% hingga {best_m["Akurasi"]:.1f}% tanpa training ulang di lokal.</p>'
             f'    </div>'
@@ -4138,7 +4830,7 @@ if page == PAGES[0]:
         )
         fig_eval = build_beranda_eval_bar_fig(IS_DARK)
         if fig_eval is not None:
-            st.plotly_chart(fig_eval, width="stretch", config={"displayModeBar": False})
+            st.plotly_chart(fig_eval, width="stretch", config={"displayModeBar": False, "responsive": True})
         else:
             st.info("Data evaluasi (`info_*.json`) belum tersedia.")
 
@@ -4241,7 +4933,7 @@ if page == PAGES[0]:
             ses_cnt_html = "0"
             ses_cnt_sub = "belum ada uji coba pada sesi ini"
             ses_top_val = "Belum ada"
-            ses_top_sub = "pilih fitur model di sidebar kiri"
+            ses_top_sub = "pilih fitur model di navbar atas"
             ses_conf_html = "0.0%"
             ses_conf_bar = 0.0
 
@@ -4269,7 +4961,7 @@ if page == PAGES[0]:
         if not riwayat_list:
             st.markdown(
                 '<div class="empty-box">Belum ada riwayat prediksi pada sesi ini. '
-                'Pilih salah satu menu model di sidebar kiri untuk mulai menguji.</div>',
+                'Pilih salah satu menu model di navbar atas untuk mulai menguji.</div>',
                 unsafe_allow_html=True,
             )
         else:
@@ -4310,17 +5002,28 @@ if page == PAGES[0]:
                 f'</table></div>',
                 unsafe_allow_html=True,
             )
-            c_dl, c_clr, _ = st.columns([1.0, 1.0, 4.2], gap="small")
-            c_dl.download_button(
-                "Unduh CSV",
-                hist_csv_bytes,
-                "riwayat_prediksi.csv",
-                "text/csv",
-                type="primary",
+
+        c_dl, c_clr, _ = st.columns([1.1, 1.0, 4.1], gap="small")
+        with c_dl:
+            with st.container(key="beranda_dl_wrap"):
+                st.download_button(
+                    "Unduh riwayat",
+                    hist_csv_bytes,
+                    "riwayat_prediksi.csv",
+                    "text/csv",
+                    type="primary",
+                    width="stretch",
+                    disabled=len(riwayat_list) == 0,
+                    key="dl_riwayat",
+                )
+        with c_clr:
+            if st.button(
+                "Hapus riwayat",
+                type="secondary",
                 width="stretch",
-                key="dl_riwayat",
-            )
-            if c_clr.button("Hapus riwayat", type="secondary", width="stretch", key="btn_hapus_riwayat"):
+                disabled=len(riwayat_list) == 0,
+                key="btn_hapus_riwayat",
+            ):
                 st.session_state["riwayat"] = []
                 st.rerun()
 
@@ -4339,6 +5042,7 @@ elif page == PAGES[1]:
         "Klasifikasi citra",
         "Transfer learning MobileNetV2 untuk mengenali gestur batu, kertas, dan gunting dari foto.",
         pills=[("Model", "MobileNetV2"), ("Input", f"{img_sz[0]} × {img_sz[1]}"), ("Akurasi", acc_txt)],
+        model_key="citra",
     )
     active_tab = render_tab_bar(["Prediksi", "Performa model"], "tab_citra")
 
@@ -4376,7 +5080,7 @@ elif page == PAGES[1]:
                                 if "citra_contoh_pick" not in st.session_state or st.session_state["citra_contoh_pick"] not in contoh_names:
                                     st.session_state["citra_contoh_pick"] = contoh_names[0]
                                 pilih = st.session_state["citra_contoh_pick"]
-                                img, nama = Image.open(P.MODEL_DIR / "citra" / "contoh" / pilih), pilih
+                                img, nama = get_sample_citra_image(pilih), pilih
 
                         if img is not None:
                             st.image(img, width="stretch")
@@ -4558,6 +5262,7 @@ elif page == PAGES[2]:
         "Analisis sentimen",
         "Fine-tuning BERT untuk mengklasifikasikan ulasan produk menjadi negatif, netral, atau positif.",
         pills=[("Model", "BERT base"), ("Maks", f"{max_len} token"), ("Akurasi", acc_txt)],
+        model_key="teks",
     )
     active_tab = render_tab_bar(["Prediksi", "Prediksi massal (CSV)", "Performa model"], "tab_teks")
 
@@ -4657,23 +5362,35 @@ elif page == PAGES[2]:
                 with col_out:
                     res_slot = st.empty()
                     if analisis and teks.strip():
-                        res_slot.markdown(skeleton_card_html("Menganalisis ulasan dengan model BERT..."), unsafe_allow_html=True)
-                        try:
-                            tokenizer, model = get_text_model()
-                        except MemoryError:
-                            res_slot.error(
-                                "Memori (RAM / virtual memory) Windows saat ini penuh sehingga model BERT (~440 MB) gagal dimuat. "
-                                "Tutup sementara aplikasi berat lain (mis. Premiere Pro atau tab browser yang tidak dipakai), lalu klik Analisis sentimen lagi."
-                            )
-                            st.stop()
-                        real_toks = tokenizer.tokenize(teks)[: max_len - 2]
-                        st.session_state["last_bert_tokens_text"] = teks
-                        st.session_state["last_bert_tokens"] = real_toks
-                        _render_tok_box(real_toks)
-                        hasil = P.predict_texts(tokenizer, model, [teks], info).iloc[0]
-                        probs = {l: float(hasil[f"prob_{l}"]) for l in labels}
-                        top = hasil["prediksi"]
-                        indo = SENTIMEN.get(top, top)
+                        t_key = teks.strip()
+                        teks_cache = st.session_state.setdefault("teks_pred_cache", {})
+                        if t_key in teks_cache:
+                            indo, top, probs, real_toks = teks_cache[t_key]
+                            st.session_state["last_bert_tokens_text"] = teks
+                            st.session_state["last_bert_tokens"] = real_toks
+                            _render_tok_box(real_toks)
+                        else:
+                            if not _is_model_warm("teks"):
+                                res_slot.markdown(skeleton_card_html("Memuat model BERT & menganalisis ulasan..."), unsafe_allow_html=True)
+                            try:
+                                tokenizer, model = get_text_model()
+                                real_toks = tokenizer.tokenize(teks)[: max_len - 2]
+                                st.session_state["last_bert_tokens_text"] = teks
+                                st.session_state["last_bert_tokens"] = real_toks
+                                _render_tok_box(real_toks)
+                                hasil = P.predict_texts(tokenizer, model, [teks], info).iloc[0]
+                            except Exception as err:
+                                if _is_oom_error(err):
+                                    res_slot.error(
+                                        "Memori (RAM / commit Windows) saat ini penuh sehingga model BERT (~438 MB) gagal dimuat. "
+                                        "Tutup sementara aplikasi berat lain atau tab browser yang tidak dipakai, lalu klik Analisis sentimen lagi."
+                                    )
+                                    st.stop()
+                                raise
+                            probs = {l: float(hasil[f"prob_{l}"]) for l in labels}
+                            top = hasil["prediksi"]
+                            indo = SENTIMEN.get(top, top)
+                            teks_cache[t_key] = (indo, top, probs, real_toks)
                         add_history("Analisis Sentimen", f'"{teks[:42]}..."' if len(teks) > 42 else f'"{teks}"', indo, probs[top])
                         st.session_state["last_teks_result"] = (indo, top, probs)
 
@@ -4776,9 +5493,18 @@ elif page == PAGES[2]:
                     proses = False
 
             if df_in is not None and proses:
-                tokenizer, model = get_text_model()
-                with st.spinner(f"Menganalisis {maks} ulasan..."):
-                    out = P.predict_texts(tokenizer, model, df_in[kolom].head(maks).tolist(), info)
+                try:
+                    tokenizer, model = get_text_model()
+                    with st.spinner(f"Menganalisis {maks} ulasan..."):
+                        out = P.predict_texts(tokenizer, model, df_in[kolom].head(maks).tolist(), info)
+                except Exception as err:
+                    if _is_oom_error(err):
+                        st.error(
+                            "Memori (RAM / commit Windows) tidak cukup untuk memuat model BERT saat ini. "
+                            "Tutup sementara aplikasi berat lain, lalu coba klik Proses semua lagi."
+                        )
+                        st.stop()
+                    raise
                 top_mode = SENTIMEN.get(out["prediksi"].mode()[0], out["prediksi"].mode()[0])
                 add_history("Analisis Sentimen (CSV)", f"{maks} baris", top_mode, out["keyakinan"].mean())
 
@@ -4840,6 +5566,7 @@ elif page == PAGES[3]:
         "Prediksi pendapatan",
         "TabNet dengan self-supervised pretraining untuk memprediksi pendapatan tahunan di atas 50K.",
         pills=[("Model", "TabNet"), ("Fitur", f"{n_feat} kolom"), ("Akurasi", acc_txt)],
+        model_key="tabular",
     )
     active_tab = render_tab_bar(["Prediksi", "Prediksi massal (CSV)", "Performa model"], "tab_tabular")
 
@@ -4952,18 +5679,25 @@ elif page == PAGES[3]:
                         )
 
                     if kirim:
-                        res_slot.markdown(
-                            skeleton_card_html("Menghitung probabilitas dengan model TabNet...", extra_cls="tab-eq-card"),
-                            unsafe_allow_html=True,
-                        )
-                        row = pd.DataFrame([{
-                            "age": age, "workclass": workclass, "fnlwgt": default_fnlwgt, "education": education,
-                            "educational-num": edu_num, "marital-status": marital, "occupation": occupation,
-                            "relationship": relationship, "race": default_race, "gender": gender, "capital-gain": gain,
-                            "capital-loss": loss, "hours-per-week": hours, "native-country": native,
-                        }])
-                        clf, prep = get_tabular_model()
-                        p_val = float(P.predict_tabular(clf, prep, row)[0])
+                        tab_key = (age, workclass, default_fnlwgt, education, edu_num, marital, occupation, relationship, default_race, gender, gain, loss, hours, native)
+                        tab_cache = st.session_state.setdefault("tab_pred_cache", {})
+                        if tab_key in tab_cache:
+                            p_val = tab_cache[tab_key]
+                        else:
+                            if not _is_model_warm("tabular"):
+                                res_slot.markdown(
+                                    skeleton_card_html("Memuat model TabNet & menghitung probabilitas...", extra_cls="tab-eq-card"),
+                                    unsafe_allow_html=True,
+                                )
+                            row = pd.DataFrame([{
+                                "age": age, "workclass": workclass, "fnlwgt": default_fnlwgt, "education": education,
+                                "educational-num": edu_num, "marital-status": marital, "occupation": occupation,
+                                "relationship": relationship, "race": default_race, "gender": gender, "capital-gain": gain,
+                                "capital-loss": loss, "hours-per-week": hours, "native-country": native,
+                            }])
+                            clf, prep = get_tabular_model()
+                            p_val = float(P.predict_tabular(clf, prep, row)[0])
+                            tab_cache[tab_key] = p_val
                         lbl_short = ">50K" if p_val >= 0.5 else "<=50K"
                         add_history("Prediksi Pendapatan", f"{age} th, {education}, {occupation}", lbl_short, max(p_val, 1.0 - p_val))
                         st.session_state["last_tab_prob"] = p_val
@@ -5137,6 +5871,7 @@ elif page == PAGES[4]:
         "Pengenalan angka tulisan tangan",
         "Model ekstra di luar Modul 5: CNN dari nol dengan dataset MNIST, juga tersedia sebagai web Flask.",
         pills=[("Model", "CNN"), ("Dataset", "MNIST"), ("Akurasi", acc_txt)],
+        model_key="digit",
     )
 
     st.markdown(
@@ -5323,7 +6058,7 @@ else:
     page_header(
         "Dashboard / Tentang",
         "Tentang dashboard",
-        "Identitas pembuat, spesifikasi arsitektur, tumpukan teknologi, dan daftar keempat model terlatih Modul 5 & Modul 6.",
+        "Identitas pembuat, arsitektur, teknologi, dan empat model terlatih Modul 5 & Modul 6.",
         pills=[("Praktikum", "Modul 6"), ("Runtime", "Python 3.10 · PDM"), ("Total", "4 Model")],
     )
 
@@ -5433,11 +6168,22 @@ else:
             language="text",
         )
 
-# Footer sidebar
-st.sidebar.markdown(
-    f'<div class="sb-footer">'
-    f'  <div class="sb-footer-name">{html.escape(STUDENT_NAME)}</div>'
-    f'  <div>{html.escape(STUDENT_NIM)}</div>'
-    f'</div>',
+# Footer global di bagian bawah halaman (identitas + status 4 model)
+_ft_models = [("citra", "Citra"), ("teks", "Teks"), ("tabular", "Tabular"), ("digit", "Angka")]
+_ft_items = "".join(
+    f'<span class="app-footer-m"><span class="status-dot {"dot-ready" if READY_MAP.get(k, False) else "dot-missing"}"></span>{nama}</span>'
+    for k, nama in _ft_models
+)
+st.markdown(
+    f'<footer class="app-footer">'
+    f'  <div class="app-footer-left">'
+    f'    <span class="app-footer-name">{html.escape(STUDENT_NAME)}</span>'
+    f'    <span>·</span>'
+    f'    <span>{html.escape(STUDENT_NIM)}</span>'
+    f'    <span>·</span>'
+    f'    <span>Lab Assignment Modul 6</span>'
+    f'  </div>'
+    f'  <div class="app-footer-models">{_ft_items}</div>'
+    f'</footer>',
     unsafe_allow_html=True,
 )

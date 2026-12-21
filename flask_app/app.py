@@ -10,9 +10,12 @@ Route:
 """
 import base64
 import io
+import os
 import sys
+import threading
 from pathlib import Path
 
+import numpy as np
 from flask import Flask, jsonify, render_template, request
 from PIL import Image
 
@@ -22,21 +25,60 @@ import predictors as P  # noqa: E402
 
 app = Flask(__name__)
 _model = None
+_model_lock = threading.Lock()
+
+
+def _load_digit_art_b64() -> str:
+    art_path = Path(__file__).resolve().parent.parent / "src" / "assets" / "icon_digit_3d.png"
+    if not art_path.exists():
+        return ""
+    return base64.b64encode(art_path.read_bytes()).decode("ascii")
+
+
+_DIGIT_ART_B64 = _load_digit_art_b64()
 
 
 def get_model():
-    """Load model sekali saja (saat request pertama), lalu dipakai ulang."""
+    """Load model sekali saja dengan lock aman, lalu dipakai ulang."""
     global _model
     if _model is None:
-        _model = P.load_digit_model()
+        with _model_lock:
+            if _model is None:
+                m = P.load_digit_model()
+                try:
+                    m.predict(np.zeros((1, 28, 28, 1), dtype=np.float32), verbose=0)
+                except Exception:
+                    pass
+                _model = m
     return _model
+
+
+def _start_flask_warmup():
+    if os.environ.get("DASHBOARD_SKIP_WARMUP") == "1" or not P.model_ready("digit"):
+        return
+
+    def _bg():
+        try:
+            get_model()
+        except Exception:
+            pass
+
+    threading.Thread(target=_bg, name="flask-digit-warmup", daemon=True).start()
+
+
+_start_flask_warmup()
 
 
 @app.route("/")
 def index():
     info = P.load_info("digit")
-    return render_template("index.html", ready=P.model_ready("digit"),
-                           acc=info.get("test_accuracy"), model_name=info.get("model", "CNN"))
+    return render_template(
+        "index.html",
+        ready=P.model_ready("digit"),
+        acc=info.get("test_accuracy"),
+        model_name=info.get("model", "CNN"),
+        digit_art_b64=_DIGIT_ART_B64,
+    )
 
 
 @app.route("/api/info")
