@@ -3224,8 +3224,39 @@ def _is_model_warm(name: str) -> bool:
     return name in _get_model_registry()["models"]
 
 
+def _load_keras3_model(path: Path):
+    """Muat file .keras memakai Keras 3 (standalone `keras`) agar kebal terhadap TF_USE_LEGACY_KERAS=1 dari transformers."""
+    import json as _json
+    import tempfile as _tempfile
+    import zipfile as _zipfile
+    import keras as _k3
+
+    with P._KERAS_LOAD_LOCK:
+        try:
+            return _k3.models.load_model(path)
+        except (TypeError, ValueError) as err:
+            if "quantization_config" not in str(err):
+                raise
+
+        def _clean(obj):
+            if isinstance(obj, dict):
+                return {k: _clean(v) for k, v in obj.items() if not (k == "quantization_config" and v is None)}
+            if isinstance(obj, list):
+                return [_clean(v) for v in obj]
+            return obj
+
+        tmp = Path(_tempfile.gettempdir()) / f"fixed_{Path(path).name}"
+        with _zipfile.ZipFile(path) as zin, _zipfile.ZipFile(tmp, "w") as zout:
+            for item in zin.infolist():
+                data = zin.read(item.filename)
+                if item.filename == "config.json":
+                    data = _json.dumps(_clean(_json.loads(data))).encode()
+                zout.writestr(item, data)
+        return _k3.models.load_model(tmp)
+
+
 def get_image_model():
-    return _load_cached_model("citra", P.load_image_model)
+    return _load_cached_model("citra", lambda: _load_keras3_model(P.MODEL_FILES["citra"]))
 
 
 DEFAULT_BERT_MODEL_URL = "https://github.com/paulusleo/DEMO_MODUL-6/releases/download/v1.0/tf_model.h5"
@@ -3284,7 +3315,7 @@ def get_tabular_model():
 
 
 def get_digit_model():
-    return _load_cached_model("digit", P.load_digit_model)
+    return _load_cached_model("digit", lambda: _load_keras3_model(P.MODEL_FILES["digit"]))
 
 
 @st.cache_data(ttl=600, show_spinner=False)
